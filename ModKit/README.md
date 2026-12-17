@@ -11,9 +11,11 @@ Stage Tour runs on Unity 6000.3 IL2CPP, so mods are .NET plugins loaded by BepIn
 Start the game as usual (Steam or `StageTour.exe`). BepInEx writes `BepInEx\LogOutput.log`.
 
 `StageTourModLauncher.exe` has a **Convert track** tab for Clone Hero / YARG
-song folders. It runs the bundled `ModKit\tools\StageTourConverter.exe`, so no
-Python install is needed. The converter sources are the scripts in
-`ModKit\tools`; see `ModKit\tools\README.md` and `Launcher\README.md`.
+song folders and a **Convert instruments** tab for Guitar Hero World Tour
+Definitive Edition (GHWTDE) instrument mods. Both run the bundled
+`ModKit\tools\StageTourConverter.exe`, so no Python install is needed. The
+converter sources are the scripts in `ModKit\tools`; see
+`ModKit\tools\README.md` and `Launcher\README.md`.
 
 ## Build a mod
 

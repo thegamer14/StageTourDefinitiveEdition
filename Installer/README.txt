@@ -1,4 +1,4 @@
-STAGE TOUR DEFINITIVE EDITION 2.0
+STAGE TOUR DEFINITIVE EDITION 2.1
 =================================
 
 The all-in-one mod pack for STAGE TOUR on Windows.
@@ -15,7 +15,7 @@ first use. Close the game and start it again if that happens.
 WHAT IS INSIDE
 - BepInEx 6 mod loader and the Stage Tour Mod Kit plugin.
 - Stage Tour Mod Launcher: Play with mods, Play without mods, Convert track,
-  Mod folders, Controls and Check for updates.
+  Convert instruments, Mod folders, Controls and Check for updates.
 - Bundled track converter and audio decoder in ModKit\tools; no Python install needed. Source scripts are included too.
 - Mod folders in Mods\ for songs, characters, instruments and venues.
 - 551 ported instrument packs (416 guitars, 73 basses, 62 drum sets) in Mods\Instruments.
@@ -56,6 +56,12 @@ with its audio decoder in ModKit\tools\bin. It needs no Python, ffmpeg or other
 separate install.
 
 The vanilla StageTour_Data\StreamingAssets\songs.pac is never changed.
+
+INSTRUMENT MODS
+Open the Convert instruments tab to turn Guitar Hero World Tour Definitive
+Edition instrument mods into Stage Tour packs in Mods\Instruments. Pick the
+GHWTDE DATA\MODS folder. Only GHWTDE mod folders with instrument.ini, a
+.skin.xen model and a .tex.xen texture file work.
 
 INSTRUMENTS
 This update includes 551 ported instrument packs in Mods\Instruments.

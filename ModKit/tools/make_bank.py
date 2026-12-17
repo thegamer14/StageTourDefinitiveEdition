@@ -22,6 +22,7 @@ Audio follows the YARG / Clone Hero stem rules:
 Supported file types, in the order preferred when the same stem exists in
 more than one type: .opus, .ogg, .mp3, .wav, .aiff, .aif, .flac, .m4a, .aac.
 """
+import hashlib
 import os
 import struct
 import subprocess
@@ -265,9 +266,13 @@ def build_with_info(folder: str, rate: int, fallback: bool = False):
     base += b"FSB5"
     base += struct.pack("<IIIIII", 1, count, sample_headers_size,
                         len(name_table), data_size, CODEC_PCM16)
+    # Match the vanilla FSB5 header layout: data version 1, flags 0, an
+    # 8-byte compatibility hash and a 16-byte GUID (MD5 of headers + base).
+    # Data version 0 made FMOD play streams at wrong offsets.
+    base += struct.pack("<II", 1, 0)
     base += b"\x00" * 8
     base += b"\x00" * 16
-    base += struct.pack("<II", 0, 0x31)  # same dummy words as the game bank
+    base[44:60] = hashlib.md5(bytes(headers) + bytes(base)).digest()
 
     out = bytearray(base + headers + name_table)
     data_start = len(out)

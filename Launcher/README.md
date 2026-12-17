@@ -70,6 +70,26 @@ source scripts are in `ModKit\tools` for development. The converter writes the
 package and sets `Mods\native_pac.txt`, so **Play with mods** loads the new
 tracks in Quickplay.
 
+## Convert instruments
+
+Use the **Convert instruments** tab to turn Guitar Hero World Tour Definitive
+Edition (GHWTDE) instrument mods into Stage Tour instrument packs. Only GHWTDE
+mods work: a mod folder with `instrument.ini`, a `.skin.xen` model and a
+`.tex.xen` texture file.
+
+1. Close Stage Tour.
+2. The tab looks for `Documents\Guitar Hero World Tour\DATA\MODS` and scans it
+when you open the tab. Use **Browse...**, **Scan**, drag a folder onto the box
+or press Enter to choose another folder.
+3. The list shows each mod as **Ready**, **Installed**, **Duplicate** or
+**Unsupported**, with the matched pack name. New mods go to
+`Mods\Instruments` with a `GHWTDE_...` pack folder.
+4. Click **Convert instruments**. Installed packs are skipped. Tick **Rebuild
+installed packs** to overwrite `model.bin` and `textures` in matched packs;
+their `manifest.json` and `src` folder stay.
+
+The tab runs the bundled converter `ModKit\tools\StageTourConverter.exe`.
+
 ## Mod folders
 
 | Folder | Holds |

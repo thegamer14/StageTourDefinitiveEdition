@@ -75,7 +75,7 @@ namespace StageTourSetup
         private static string ReadVersion()
         {
             var version = typeof(Program).Assembly.GetName().Version;
-            if (version == null) return "2.0";
+            if (version == null) return "2.1";
             return version.Major + "." + version.Minor + (version.Build > 0 ? "." + version.Build : "");
         }
         public const string PayloadResource = "payload.zip";

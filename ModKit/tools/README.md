@@ -616,10 +616,21 @@ ModKit\tools\StageTourConverter.exe <song folder | song.con> [--out PATH]
 ModKit\tools\StageTourConverter.exe --list [--json] [--out PATH]
 ModKit\tools\StageTourConverter.exe --remove HOST [--out PATH]
 ModKit\tools\StageTourConverter.exe --merge OTHER.pac [OTHER.pac ...] [--out PATH]
+ModKit\tools\StageTourConverter.exe --scan-instruments MODS_DIR [--library DIR] [--json]
+ModKit\tools\StageTourConverter.exe --convert-instruments MODS_DIR [--library DIR] [--replace]
 ```
 
 `--pac` picks the base `songs.pac` (default
 `StageTour_Data/StreamingAssets/songs.pac`).
+
+`--scan-instruments` and `--convert-instruments` handle Guitar Hero World Tour
+Definitive Edition instrument mods (`convert_instrument.py`). `MODS_DIR` is the
+GHWTDE `DATA/MODS` folder; the default library is `Mods/Instruments`. Only
+GHWTDE mods work: a folder with `instrument.ini`, a `.skin.xen` model and a
+`.tex.xen` texture file. Installed packs are skipped unless `--replace` is set,
+which rebuilds `model.bin` and `textures` in matched packs and keeps their
+`manifest.json` and `src` folder. `--json` prints the scan result for the
+launcher.
 
 The exe bundles a Python runtime, Pillow, cryptography and `converter_data`.
 It decodes audio with the bundled `ModKit/tools/bin/ffmpeg.exe` (or with

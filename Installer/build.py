@@ -25,10 +25,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 BUILD = os.path.join(HERE, 'build')
 DIST = os.path.join(HERE, 'dist')
-VERSION = '2.0'
+VERSION = '2.1'
 
 TOOLS = [
-    'convert_song.py', 'import_song.py', 'convert_chart.py', 'chart_file.py',
+    'convert_song.py', 'convert_instrument.py', 'import_song.py', 'convert_chart.py', 'chart_file.py',
     'build_custom_pac.py', 'pac_crypto.py', 'make_bank.py', 'tool_paths.py',
     'con_file.py', 'mogg_crypto.py', 'hmx_image.py',
     'chartformat.py', 'decode_guitar.py', 'midi_chart.py', 'trackprefix.py',

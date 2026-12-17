@@ -21,6 +21,8 @@ Modes (StageTourConverter.exe, or python convert_song.py from source):
     StageTourConverter.exe --list [--json] [--out PATH]
     StageTourConverter.exe --remove HOST [--out PATH]
     StageTourConverter.exe --merge OTHER.pac [OTHER.pac ...] [--out PATH]
+    StageTourConverter.exe --scan-instruments MODS_DIR [--library DIR] [--json]
+    StageTourConverter.exe --convert-instruments MODS_DIR [--library DIR] [--replace]
 Common options: --out PATH (default Mods/songs_custom.pac), --pac PATH
 (default StageTour_Data/StreamingAssets/songs.pac), --no-activate.
 """
@@ -35,6 +37,7 @@ if not getattr(sys, 'frozen', False):
 
 import build_custom_pac
 import con_file
+import convert_instrument
 import import_song
 import tool_paths
 
@@ -143,9 +146,25 @@ def do_merge(args, out):
     return 0
 
 
+def do_scan_instruments(args):
+    ns = argparse.Namespace(
+        scan=os.path.abspath(args.scan_instruments),
+        library=os.path.abspath(args.library) if args.library else None,
+        json=args.json)
+    return convert_instrument.cmd_scan(ns)
+
+
+def do_convert_instruments(args):
+    ns = argparse.Namespace(
+        convert=os.path.abspath(args.convert_instruments),
+        library=os.path.abspath(args.library) if args.library else None,
+        replace=args.replace)
+    return convert_instrument.cmd_convert(ns)
+
+
 def do_convert(args, parser, out):
     if not args.folder:
-        parser.error('song folder is required (or use --list, --remove or --merge)')
+        parser.error('song folder is required (or use --list, --remove, --merge or --convert-instruments)')
     folder = os.path.abspath(args.folder)
     if not os.path.isdir(folder) and not con_file.is_con_file(folder):
         parser.error('song folder or .con file not found: ' + folder)
@@ -221,7 +240,20 @@ def main(argv=None):
                         help='remove the custom track in this hidden tutorial slot')
     parser.add_argument('--merge', nargs='+', default=None, metavar='PAC',
                         help='add custom tracks from other package files')
+    parser.add_argument('--scan-instruments', default=None, metavar='MODS_DIR',
+                        help='scan a GHWTDE DATA/MODS folder for convertible instruments')
+    parser.add_argument('--convert-instruments', default=None, metavar='MODS_DIR',
+                        help='convert GHWTDE instrument mods from a DATA/MODS folder')
+    parser.add_argument('--library', default=None,
+                        help='instrument library folder (default: Mods/Instruments)')
+    parser.add_argument('--replace', action='store_true',
+                        help='with --convert-instruments, rebuild packs that are already installed')
     args = parser.parse_args(argv)
+
+    if args.scan_instruments is not None:
+        return run_mode(lambda: do_scan_instruments(args))
+    if args.convert_instruments is not None:
+        return run_mode(lambda: do_convert_instruments(args))
 
     if args.pac and not os.path.isabs(args.pac):
         args.pac = os.path.abspath(args.pac)

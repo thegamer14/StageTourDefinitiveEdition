@@ -7,7 +7,7 @@ All-in-one mod pack for **Stage Tour** on Windows. One installer finds your Stea
 
 ## VirusTotal check
 
-The `StageTourModLauncher.exe` bundled with **v1.8** was checked on VirusTotal. The v2.0 launcher has not been scanned yet.
+The `StageTourModLauncher.exe` bundled with **v1.8** was checked on VirusTotal. The v2.1 launcher has not been scanned yet.
 
 | Item | Value |
 | --- | --- |
@@ -25,11 +25,11 @@ This scan covers `StageTourModLauncher.exe`, not the installer wrapper. The inst
 
 | Path | Contents |
 | --- | --- |
-| `Launcher/` | C# source for `StageTourModLauncher.exe` (Windows Forms, .NET 8): Play with mods, Play without mods, Convert track, Mod folders, Controls and updates |
+| `Launcher/` | C# source for `StageTourModLauncher.exe` (Windows Forms, .NET 8): Play with mods, Play without mods, Convert track, Convert instruments, Mod folders, Controls and updates |
 | `Installer/` | C# source for `StageTourDefinitiveEdition-Setup.exe`, payload build script (`build.py`), converter build script and logo assets |
 | `ModKit/` | C# source for the BepInEx 6 IL2CPP plugin (`StageTourModKit.dll`): custom tracks, ported instrument packs (models, textures, A-Z lists, drum placement), controls, lip sync and flow fixes |
 | `ModKit/PacExtract/` | Standalone .NET tool source that decrypts and extracts `songs.pac` for inspection; its `keys.bin` table is generated from your own game copy (not included) |
-| `ModKit/tools/` | Python track converter scripts, chart/audio helpers, build notes and third-party notices |
+| `ModKit/tools/` | Python track and GHWTDE instrument converter scripts, chart/audio helpers, build notes and third-party notices |
 | `Website/` | Public website: static HTML/CSS/JS in `public/`, Worker entrypoint and local preview server |
 | `StageTourDefinitiveEdition-README.txt` | Player readme installed with the mod pack |
 

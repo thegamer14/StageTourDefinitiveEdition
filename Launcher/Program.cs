@@ -5,6 +5,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.IO.Compression;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -27,7 +28,7 @@ namespace StageTourLauncher
         private static string ReadVersion()
         {
             var version = typeof(Program).Assembly.GetName().Version;
-            if (version == null) return "2.0";
+            if (version == null) return "2.1";
             return version.Major + "." + version.Minor + (version.Build > 0 ? "." + version.Build : "");
         }
 
@@ -500,6 +501,209 @@ namespace StageTourLauncher
             var tail = Tail(run.lines, 8);
             return "Import failed (exit " + run.code + ")." + (tail.Length > 0 ? Environment.NewLine + tail : "");
         }
+
+        public sealed class InstrumentModInfo
+        {
+            public string Rel = "";
+            public string Name = "";
+            public string DisplayName = "";
+            public string Kind = "";
+            public string Status = "";
+            public string Existing = "";
+            public string Reason = "";
+            public string PackFolder = "";
+            public string PackId = "";
+        }
+
+        public sealed class InstrumentScanResult
+        {
+            public bool Ok;
+            public string Error = "";
+            public string Folder = "";
+            public string Library = "";
+            public int Count;
+            public int Ready;
+            public int Installed;
+            public int Duplicate;
+            public int Unsupported;
+            public readonly List<InstrumentModInfo> Mods = new List<InstrumentModInfo>();
+        }
+
+        public static string DefaultInstrumentsFolder(string root) =>
+            Path.Combine(root, "Mods", "Instruments");
+
+        /// <summary>Finds the GHWTDE DATA\MODS folder in Documents, if present.</summary>
+        public static string FindGhwtdeModFolder()
+        {
+            var docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            if (string.IsNullOrEmpty(docs)) docs = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            var candidates = new List<string>();
+            foreach (var game in new[] { "Guitar Hero World Tour", "Guitar Hero World Tour Definitive Edition", "GHWTDE" })
+                candidates.Add(Path.Combine(docs, game, "DATA", "MODS"));
+            foreach (var candidate in candidates)
+                if (Directory.Exists(candidate)) return candidate;
+            try
+            {
+                foreach (var dir in Directory.EnumerateDirectories(docs))
+                {
+                    var mods = Path.Combine(dir, "DATA", "MODS");
+                    if (Directory.Exists(mods)) return mods;
+                }
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            return candidates[0];
+        }
+
+        public static string ResolveInstrumentFolder(string root, string folder)
+        {
+            if (string.IsNullOrWhiteSpace(folder)) return "";
+            folder = folder.Trim().Trim('"');
+            if (Path.IsPathRooted(folder)) return Path.GetFullPath(folder);
+            return Path.GetFullPath(Path.Combine(root, folder));
+        }
+
+        public static InstrumentScanResult ScanInstruments(string root, string folder, Action<string> progress)
+        {
+            var result = new InstrumentScanResult();
+            var folderPath = ResolveInstrumentFolder(root, folder);
+            result.Folder = folderPath;
+            result.Library = DefaultInstrumentsFolder(root);
+            if (string.IsNullOrEmpty(folderPath))
+            {
+                result.Error = "Choose the GHWTDE DATA\\MODS folder first.";
+                return result;
+            }
+            var run = RunScript(root, new[] { "--scan-instruments", folderPath, "--library", result.Library, "--json" }, progress);
+            if (run.error != null)
+            {
+                result.Error = run.error;
+                return result;
+            }
+            var jsonLine = run.lines.LastOrDefault(l => l != null && l.TrimStart().StartsWith("{", StringComparison.Ordinal));
+            if (jsonLine == null)
+            {
+                var tail = Tail(run.lines, 4);
+                result.Error = string.IsNullOrWhiteSpace(tail) ? "no scan data from the converter (exit " + run.code + ")." : tail;
+                return result;
+            }
+
+            string Text(JsonElement element, string name)
+            {
+                return element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
+                    ? value.GetString() ?? ""
+                    : "";
+            }
+
+            int Number(JsonElement element, string name)
+            {
+                return element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number)
+                    ? number
+                    : 0;
+            }
+
+            try
+            {
+                using var doc = JsonDocument.Parse(jsonLine);
+                var rootEl = doc.RootElement;
+                result.Ok = rootEl.TryGetProperty("ok", out var ok) && ok.ValueKind == JsonValueKind.True;
+                result.Error = Text(rootEl, "error");
+                var foundFolder = Text(rootEl, "folder");
+                if (foundFolder.Length > 0) result.Folder = foundFolder;
+                var foundLibrary = Text(rootEl, "library");
+                if (foundLibrary.Length > 0) result.Library = foundLibrary;
+                result.Count = Number(rootEl, "count");
+                if (rootEl.TryGetProperty("counts", out var counts) && counts.ValueKind == JsonValueKind.Object)
+                {
+                    result.Ready = Number(counts, "ready");
+                    result.Installed = Number(counts, "installed");
+                    result.Duplicate = Number(counts, "duplicate");
+                    result.Unsupported = Number(counts, "unsupported");
+                }
+                if (rootEl.TryGetProperty("mods", out var mods) && mods.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var item in mods.EnumerateArray())
+                    {
+                        if (item.ValueKind != JsonValueKind.Object) continue;
+                        var mod = new InstrumentModInfo
+                        {
+                            Rel = Text(item, "rel"),
+                            Name = Text(item, "name"),
+                            DisplayName = Text(item, "displayName"),
+                            Kind = Text(item, "kind"),
+                            Status = Text(item, "status"),
+                            Existing = Text(item, "existing"),
+                            Reason = Text(item, "reason"),
+                            PackFolder = Text(item, "packFolder"),
+                            PackId = Text(item, "packId")
+                        };
+                        if (string.IsNullOrEmpty(mod.DisplayName))
+                            mod.DisplayName = string.IsNullOrEmpty(mod.Name) ? mod.Rel : mod.Name;
+                        result.Mods.Add(mod);
+                    }
+                }
+                if (!result.Ok && string.IsNullOrEmpty(result.Error)) result.Error = "could not scan the mod folder.";
+                return result;
+            }
+            catch (Exception ex)
+            {
+                result.Ok = false;
+                result.Error = ex.Message;
+                return result;
+            }
+        }
+
+        public static string RunInstruments(string root, string folder, bool replace, Action<string> progress)
+        {
+            if (Program.IsGameRunning()) return "Close Stage Tour first.";
+            var folderPath = ResolveInstrumentFolder(root, folder);
+            if (string.IsNullOrEmpty(folderPath) || !Directory.Exists(folderPath))
+                return "GHWTDE mod folder not found: " + (string.IsNullOrEmpty(folderPath) ? "(none)" : folderPath);
+            var library = DefaultInstrumentsFolder(root);
+            var args = new List<string> { "--convert-instruments", folderPath, "--library", library };
+            if (replace) args.Add("--replace");
+            var run = RunScript(root, args, progress);
+            if (run.error != null) return "Instrument conversion failed: " + run.error;
+
+            var created = -1;
+            var updated = 0;
+            var skipped = 0;
+            var failed = 0;
+            foreach (var line in run.lines)
+            {
+                if (line == null) continue;
+                var match = Regex.Match(line, @"^converted (\d+) new pack\(s\), updated (\d+), skipped (\d+), failed (\d+)\.$");
+                if (!match.Success) continue;
+                int.TryParse(match.Groups[1].Value, out created);
+                int.TryParse(match.Groups[2].Value, out updated);
+                int.TryParse(match.Groups[3].Value, out skipped);
+                int.TryParse(match.Groups[4].Value, out failed);
+            }
+            if (run.code == 0 && created >= 0)
+            {
+                if (created == 0 && updated == 0)
+                {
+                    return "No new GHWTDE instrument packs to convert." + Environment.NewLine +
+                           (skipped > 0
+                               ? "All scanned mods are already installed, duplicate or unsupported."
+                               : "No GHWTDE instrument mods were found in this folder.");
+                }
+                var said = new List<string>();
+                if (created > 0) said.Add("Converted " + created + " new GHWTDE instrument pack" + (created == 1 ? "" : "s"));
+                if (updated > 0) said.Add((said.Count == 0 ? "Rebuilt " : "rebuilt ") + updated + " installed pack" + (updated == 1 ? "" : "s"));
+                var message = string.Join(" and ", said) + " in Mods\\Instruments.";
+                if (skipped > 0)
+                    message += Environment.NewLine + skipped + " mod(s) skipped (already installed, duplicate or unsupported).";
+                message += Environment.NewLine + "Start Stage Tour with mods to use the instruments.";
+                return message;
+            }
+            var tail = Tail(run.lines, 8);
+            if (created >= 0)
+                return "Instrument conversion failed: " + failed + " pack(s) failed, exit " + run.code + "." +
+                       (tail.Length > 0 ? Environment.NewLine + tail : "");
+            return "Instrument conversion failed (exit " + run.code + ")." +
+                   (tail.Length > 0 ? Environment.NewLine + tail : "");
+        }
     }
 
     /// <summary>Installs BepInEx and the Mod Kit plugin into the game folder.</summary>
@@ -966,7 +1170,7 @@ namespace StageTourLauncher
 
     public class LauncherForm : Form
     {
-        private static readonly string[] PageNames = { "Play", "Convert track", "Mod folders", "Controls" };
+        private static readonly string[] PageNames = { "Play", "Convert track", "Convert instruments", "Mod folders", "Controls" };
         private readonly string _root;
         private readonly Panel _content = new Panel { Dock = DockStyle.Fill, BackColor = Program.Bg, Padding = new Padding(22) };
         private readonly List<Button> _navButtons = new List<Button>();
@@ -990,6 +1194,7 @@ namespace StageTourLauncher
 
             _pages.Add(BuildPlayPage());
             _pages.Add(BuildConvertPage());
+            _pages.Add(BuildInstrumentsPage());
             _pages.Add(BuildFoldersPage());
             _pages.Add(BuildControlsPage());
             foreach (var page in _pages)
@@ -1840,6 +2045,486 @@ namespace StageTourLauncher
 
             refreshButton.Click += (_, _) => LoadLibrary(ConverterData.ResolveOutput(_root, outputBox.Text));
             Shown += (_, _) => LoadLibrary(ConverterData.ResolveOutput(_root, outputBox.Text));
+
+            return page;
+        }
+
+        private Panel BuildInstrumentsPage()
+        {
+            var page = new Panel();
+
+            var layout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 8
+            };
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 55));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 45));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+            var header = new Panel { Dock = DockStyle.Fill, AutoSize = true, Margin = new Padding(0) };
+            header.Controls.Add(Heading("Convert instruments"));
+            header.Controls.Add(new Label
+            {
+                Text = "Convert Guitar Hero World Tour Definitive Edition instrument mods into Stage Tour instrument packs. Only GHWTDE mods work.",
+                ForeColor = Program.Muted,
+                AutoSize = true,
+                MaximumSize = new Size(650, 0),
+                Location = new Point(0, 30)
+            });
+            header.Height = 68;
+
+            TextBox MakeBox(string text) => new TextBox
+            {
+                Text = text,
+                BackColor = Program.PanelAlt,
+                ForeColor = Program.Text,
+                BorderStyle = BorderStyle.FixedSingle,
+                Dock = DockStyle.Fill,
+                Font = new Font("Consolas", 9f),
+                Margin = new Padding(0, 4, 8, 4)
+            };
+
+            var folderRow = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                ColumnCount = 4,
+                RowCount = 1,
+                Margin = new Padding(0, 0, 0, 6)
+            };
+            folderRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 108));
+            folderRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            folderRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92));
+            folderRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 84));
+            folderRow.Controls.Add(new Label
+            {
+                Text = "GHWTDE mods",
+                ForeColor = Program.Muted,
+                AutoSize = true,
+                Anchor = AnchorStyles.Left,
+                Margin = new Padding(0, 5, 8, 0)
+            }, 0, 0);
+            var folderBox = MakeBox(ConverterData.FindGhwtdeModFolder());
+            folderBox.AllowDrop = true;
+            var browseFolder = Secondary("Browse...", 88);
+            browseFolder.Height = 31;
+            browseFolder.Dock = DockStyle.Fill;
+            var scanButton = Secondary("Scan", 80);
+            scanButton.Height = 31;
+            scanButton.Dock = DockStyle.Fill;
+            folderRow.Controls.Add(folderBox, 1, 0);
+            folderRow.Controls.Add(browseFolder, 2, 0);
+            folderRow.Controls.Add(scanButton, 3, 0);
+
+            var optionsRow = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = false, Margin = new Padding(0, 0, 0, 4) };
+            var replaceBox = new CheckBox
+            {
+                Text = "Rebuild installed packs (overwrites model and textures; keeps manifest and src)",
+                AutoSize = true,
+                ForeColor = Program.Text,
+                BackColor = Program.Bg,
+                FlatStyle = FlatStyle.Flat,
+                Margin = new Padding(0, 2, 0, 0)
+            };
+            optionsRow.Controls.Add(replaceBox);
+
+            var summaryLabel = new Label
+            {
+                Text = "Looking for the GHWTDE mod folder...",
+                ForeColor = Program.Muted,
+                Dock = DockStyle.Fill,
+                AutoEllipsis = true,
+                Height = 24,
+                Margin = new Padding(0, 0, 0, 4)
+            };
+
+            var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = false, Margin = new Padding(0, 2, 0, 6) };
+            var convertButton = Primary("Convert instruments", 172);
+            convertButton.Height = 40;
+            convertButton.Enabled = false;
+            var refreshButton = Secondary("Refresh", 100);
+            refreshButton.Height = 40;
+            var openFolder = Secondary("Open Instruments folder", 180);
+            openFolder.Height = 40;
+            buttons.Controls.AddRange(new Control[] { convertButton, refreshButton, openFolder });
+
+            var modList = new ListView
+            {
+                Dock = DockStyle.Fill,
+                View = View.Details,
+                FullRowSelect = true,
+                MultiSelect = false,
+                HideSelection = false,
+                HeaderStyle = ColumnHeaderStyle.Nonclickable,
+                BackColor = Program.Panel,
+                ForeColor = Program.Text,
+                BorderStyle = BorderStyle.None,
+                Font = new Font("Segoe UI", 9.5f),
+                Margin = new Padding(0, 0, 0, 6)
+            };
+            modList.Columns.Add("Status", 84);
+            modList.Columns.Add("Type", 66);
+            modList.Columns.Add("Instrument", 230);
+            modList.Columns.Add("Pack / note", 250);
+
+            var log = new TextBox
+            {
+                Multiline = true,
+                ReadOnly = true,
+                ScrollBars = ScrollBars.Vertical,
+                WordWrap = false,
+                Dock = DockStyle.Fill,
+                BackColor = Program.Panel,
+                ForeColor = Program.Text,
+                Font = new Font("Consolas", 8.5f),
+                BorderStyle = BorderStyle.None,
+                Margin = new Padding(0, 0, 0, 6)
+            };
+
+            var status = new Label
+            {
+                Text = "Looking for the GHWTDE mod folder...",
+                ForeColor = Program.Muted,
+                Dock = DockStyle.Fill,
+                AutoEllipsis = true,
+                Height = 22,
+                Margin = new Padding(0)
+            };
+
+            layout.Controls.Add(header, 0, 0);
+            layout.Controls.Add(folderRow, 0, 1);
+            layout.Controls.Add(optionsRow, 0, 2);
+            layout.Controls.Add(summaryLabel, 0, 3);
+            layout.Controls.Add(buttons, 0, 4);
+            layout.Controls.Add(modList, 0, 5);
+            layout.Controls.Add(log, 0, 6);
+            layout.Controls.Add(status, 0, 7);
+            page.Controls.Add(layout);
+
+            var mods = new List<ConverterData.InstrumentModInfo>();
+            var scanResult = new ConverterData.InstrumentScanResult();
+            var scannedFolder = "";
+            var busy = false;
+            var autoScanned = false;
+
+            bool CanConvert()
+            {
+                if (busy || scanResult == null || !scanResult.Ok) return false;
+                var folder = ConverterData.ResolveInstrumentFolder(_root, folderBox.Text).TrimEnd('\\', '/');
+                if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder)) return false;
+                if (!string.Equals(folder, scannedFolder, StringComparison.OrdinalIgnoreCase)) return false;
+                return scanResult.Ready > 0 || (replaceBox.Checked && scanResult.Installed > 0);
+            }
+
+            void AppendLine(string line)
+            {
+                if (IsDisposed || string.IsNullOrEmpty(line)) return;
+                if (InvokeRequired)
+                {
+                    BeginInvoke(new Action(() => AppendLine(line)));
+                    return;
+                }
+                if (log.IsDisposed) return;
+                log.AppendText(line + Environment.NewLine);
+                log.SelectionStart = log.TextLength;
+                log.ScrollToCaret();
+            }
+
+            void SetBusy(bool value)
+            {
+                busy = value;
+                browseFolder.Enabled = !value;
+                scanButton.Enabled = !value;
+                refreshButton.Enabled = !value;
+                openFolder.Enabled = !value;
+                replaceBox.Enabled = !value;
+                modList.Enabled = !value;
+                convertButton.Enabled = !value && CanConvert();
+            }
+
+            void ShowScan(ConverterData.InstrumentScanResult result)
+            {
+                scanResult = result ?? new ConverterData.InstrumentScanResult();
+                scannedFolder = "";
+                mods.Clear();
+                modList.BeginUpdate();
+                modList.Items.Clear();
+                if (!scanResult.Ok)
+                {
+                    summaryLabel.Text = "Could not scan the mod folder.";
+                    summaryLabel.ForeColor = Program.Muted;
+                    if (!string.IsNullOrEmpty(scanResult.Error))
+                        modList.Items.Add(new ListViewItem(new[] { "Error", "", scanResult.Error, "" }));
+                    modList.EndUpdate();
+                    convertButton.Enabled = false;
+                    return;
+                }
+                scannedFolder = (scanResult.Folder ?? "").TrimEnd('\\', '/');
+                mods.AddRange(scanResult.Mods);
+                foreach (var mod in mods)
+                {
+                    var statusText = mod.Status == "ready" ? "Ready"
+                        : mod.Status == "installed" ? "Installed"
+                        : mod.Status == "duplicate" ? "Duplicate" : "Unsupported";
+                    var typeText = mod.Kind == "guitar" ? "Guitar"
+                        : mod.Kind == "bass" ? "Bass"
+                        : mod.Kind == "drum" ? "Drum set" : mod.Kind;
+                    var note = "";
+                    if (mod.Status == "installed")
+                        note = "-> " + (string.IsNullOrEmpty(mod.Existing) ? mod.PackFolder : mod.Existing);
+                    else if (mod.Status == "ready")
+                        note = "-> " + mod.PackFolder;
+                    else if (!string.IsNullOrEmpty(mod.Reason))
+                        note = mod.Reason;
+                    else if (!string.IsNullOrEmpty(mod.PackFolder))
+                        note = "-> " + mod.PackFolder;
+                    var item = new ListViewItem(new[] { statusText, typeText, mod.DisplayName, note });
+                    if (mod.Status == "ready") item.ForeColor = Program.Accent;
+                    else if (mod.Status == "installed") item.ForeColor = Program.Text;
+                    else item.ForeColor = Program.Muted;
+                    modList.Items.Add(item);
+                }
+                modList.EndUpdate();
+                var library = string.IsNullOrEmpty(scanResult.Library) ? ConverterData.DefaultInstrumentsFolder(_root) : scanResult.Library;
+                var libraryRelative = Path.GetRelativePath(_root, library);
+                var libraryDisplay = libraryRelative.StartsWith("..", StringComparison.Ordinal) ? library : libraryRelative;
+                if (scanResult.Count == 0)
+                    summaryLabel.Text = "No instrument.ini files found in this folder. Choose the GHWTDE DATA\\MODS folder.";
+                else
+                    summaryLabel.Text = $"{scanResult.Count} mod(s): {scanResult.Ready} ready, {scanResult.Installed} installed, {scanResult.Duplicate} duplicate, {scanResult.Unsupported} unsupported.  Library: {libraryDisplay}";
+                summaryLabel.ForeColor = Program.Muted;
+                convertButton.Enabled = !busy && CanConvert();
+            }
+
+            void RunScan(bool updateStatus)
+            {
+                if (busy) return;
+                var folder = ConverterData.ResolveInstrumentFolder(_root, folderBox.Text);
+                if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
+                {
+                    ShowScan(new ConverterData.InstrumentScanResult
+                    {
+                        Ok = false,
+                        Folder = folder,
+                        Error = string.IsNullOrEmpty(folder) ? "Choose the GHWTDE DATA\\MODS folder." : "GHWTDE mod folder not found: " + folder
+                    });
+                    if (updateStatus)
+                    {
+                        status.Text = "GHWTDE mod folder not found. Browse to the DATA\\MODS folder inside your Documents folder.";
+                        status.ForeColor = Program.Muted;
+                    }
+                    return;
+                }
+                folderBox.Text = folder;
+                SetBusy(true);
+                summaryLabel.Text = "Scanning for GHWTDE instruments...";
+                summaryLabel.ForeColor = Program.Muted;
+                if (updateStatus)
+                {
+                    status.Text = "Scanning for GHWTDE instruments...";
+                    status.ForeColor = Program.Accent;
+                }
+                Task.Run(() => ConverterData.ScanInstruments(_root, folder, null)).ContinueWith(task =>
+                {
+                    if (IsDisposed || !IsHandleCreated) return;
+                    BeginInvoke(new Action(() =>
+                    {
+                        if (IsDisposed) return;
+                        var result = task.IsFaulted
+                            ? new ConverterData.InstrumentScanResult
+                            {
+                                Ok = false,
+                                Error = task.Exception?.GetBaseException().Message ?? "Could not scan the mod folder."
+                            }
+                            : task.Result;
+                        SetBusy(false);
+                        ShowScan(result);
+                        if (!updateStatus) return;
+                        if (!result.Ok)
+                        {
+                            status.Text = "Scan failed: " + result.Error;
+                            status.ForeColor = Program.Text;
+                        }
+                        else if (result.Count == 0)
+                        {
+                            status.Text = "No GHWTDE instrument mods found.";
+                            status.ForeColor = Program.Muted;
+                        }
+                        else if (result.Ready > 0)
+                        {
+                            status.Text = result.Ready + (result.Ready == 1 ? " mod is ready to convert." : " mods are ready to convert.");
+                            status.ForeColor = Program.Accent;
+                        }
+                        else if (replaceBox.Checked && result.Installed > 0)
+                        {
+                            status.Text = result.Installed + (result.Installed == 1 ? " installed mod can be rebuilt." : " installed mods can be rebuilt.");
+                            status.ForeColor = Program.Accent;
+                        }
+                        else
+                        {
+                            status.Text = "All scanned mods are already installed.";
+                            status.ForeColor = Program.Muted;
+                        }
+                    }));
+                });
+            }
+
+            folderBox.TextChanged += (_, _) =>
+            {
+                if (!busy) convertButton.Enabled = CanConvert();
+            };
+            folderBox.KeyDown += (_, e) =>
+            {
+                if (e.KeyCode != Keys.Enter) return;
+                e.SuppressKeyPress = true;
+                RunScan(true);
+            };
+            folderBox.DragEnter += (_, e) =>
+            {
+                if (e.Data.GetDataPresent(DataFormats.FileDrop)) e.Effect = DragDropEffects.Copy;
+            };
+            folderBox.DragDrop += (_, e) =>
+            {
+                if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+                var files = e.Data.GetData(DataFormats.FileDrop) as string[];
+                if (files == null || files.Length == 0 || !Directory.Exists(files[0])) return;
+                folderBox.Text = files[0];
+                RunScan(true);
+            };
+
+            browseFolder.Click += (_, _) =>
+            {
+                if (busy) return;
+                using var dialog = new FolderBrowserDialog
+                {
+                    Description = "Choose the Guitar Hero World Tour Definitive Edition DATA\\MODS folder",
+                    UseDescriptionForTitle = true,
+                    ShowNewFolderButton = false
+                };
+                var current = ConverterData.ResolveInstrumentFolder(_root, folderBox.Text);
+                if (!string.IsNullOrEmpty(current) && Directory.Exists(current)) dialog.InitialDirectory = current;
+                else
+                {
+                    var docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                    if (Directory.Exists(docs)) dialog.InitialDirectory = docs;
+                }
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                folderBox.Text = dialog.SelectedPath;
+                RunScan(true);
+            };
+
+            scanButton.Click += (_, _) => RunScan(true);
+            refreshButton.Click += (_, _) => RunScan(true);
+            openFolder.Click += (_, _) => OpenFolder(ConverterData.DefaultInstrumentsFolder(_root));
+
+            replaceBox.CheckedChanged += (_, _) =>
+            {
+                if (busy) return;
+                convertButton.Enabled = CanConvert();
+                if (!scanResult.Ok) return;
+                if (scanResult.Ready > 0)
+                {
+                    status.Text = scanResult.Ready + (scanResult.Ready == 1 ? " mod is ready to convert." : " mods are ready to convert.");
+                    status.ForeColor = Program.Accent;
+                }
+                else if (replaceBox.Checked && scanResult.Installed > 0)
+                {
+                    status.Text = scanResult.Installed + (scanResult.Installed == 1 ? " installed mod can be rebuilt." : " installed mods can be rebuilt.");
+                    status.ForeColor = Program.Accent;
+                }
+                else
+                {
+                    status.Text = "All scanned mods are already installed.";
+                    status.ForeColor = Program.Muted;
+                }
+            };
+
+            convertButton.Click += (_, _) =>
+            {
+                if (busy) return;
+                if (Program.IsGameRunning())
+                {
+                    MessageBox.Show("Close Stage Tour first.", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                var folder = ConverterData.ResolveInstrumentFolder(_root, folderBox.Text);
+                if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
+                {
+                    MessageBox.Show("Choose the GHWTDE DATA\\MODS folder first.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+                var replace = replaceBox.Checked;
+                if (scanResult == null || !scanResult.Ok ||
+                    !string.Equals(folder.TrimEnd('\\', '/'), scannedFolder, StringComparison.OrdinalIgnoreCase))
+                {
+                    MessageBox.Show("Scan the mod folder first.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+                if (replace)
+                {
+                    if (scanResult.Installed == 0)
+                    {
+                        MessageBox.Show("No installed packs match this mod folder. Clear the rebuild option to convert new mods.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+                    var extra = scanResult.Ready > 0 ? $"\n\n{scanResult.Ready} new mod(s) will also be converted." : "";
+                    var answer = MessageBox.Show(
+                        $"{scanResult.Installed} installed mod(s) match packs in Mods\\Instruments. Rebuild these packs with the current GHWTDE models and textures?{extra}\n\nThe pack manifest.json and src folder stay.",
+                        "Rebuild installed packs", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    if (answer != DialogResult.Yes) return;
+                }
+                else if (scanResult.Ready == 0)
+                {
+                    MessageBox.Show("No new GHWTDE instruments to convert. All scanned mods are already installed, duplicate or unsupported.\n\nTick 'Rebuild installed packs' to refresh matched packs.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                folderBox.Text = folder;
+                SetBusy(true);
+                log.Clear();
+                status.Text = replace ? "Rebuilding installed GHWTDE instruments..." : "Converting GHWTDE instruments...";
+                status.ForeColor = Program.Accent;
+                var started = DateTime.Now;
+                Task.Run(() => ConverterData.RunInstruments(_root, folder, replace, line =>
+                {
+                    if (IsDisposed) return;
+                    BeginInvoke(new Action(() => AppendLine(line)));
+                })).ContinueWith(task =>
+                {
+                    if (IsDisposed || !IsHandleCreated) return;
+                    BeginInvoke(new Action(() =>
+                    {
+                        if (IsDisposed) return;
+                        var message = task.IsFaulted
+                            ? "Instrument conversion failed: " + (task.Exception?.GetBaseException().Message ?? "unknown error")
+                            : task.Result;
+                        var elapsed = Math.Max(0, (int)(DateTime.Now - started).TotalSeconds);
+                        AppendLine(message);
+                        var ok = message.StartsWith("Converted", StringComparison.Ordinal) ||
+                                 message.StartsWith("Rebuilt", StringComparison.Ordinal) ||
+                                 message.StartsWith("No new", StringComparison.Ordinal);
+                        var first = message.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                        status.Text = (first.Length > 0 ? first[0] : message) + (ok ? $" ({elapsed}s)" : "");
+                        status.ForeColor = ok ? Program.Accent : Program.Text;
+                        SetBusy(false);
+                        RunScan(false);
+                    }));
+                });
+            };
+
+            page.VisibleChanged += (_, _) =>
+            {
+                if (!page.Visible || autoScanned) return;
+                autoScanned = true;
+                RunScan(true);
+            };
 
             return page;
         }
