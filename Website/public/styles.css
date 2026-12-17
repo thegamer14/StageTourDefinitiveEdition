@@ -938,6 +938,8 @@ h2, h3 { font-family: var(--display); font-weight: 800; line-height: 0.95; lette
   background: var(--accent-2);
   box-shadow: 0 0 8px rgba(255, 180, 60, 0.6);
 }
+.repo-path { margin: 0 0 16px; }
+.repo-path code { white-space: normal; overflow-wrap: anywhere; font-size: 0.72rem; color: #cfd6e4; }
 .github-btn { align-self: flex-start; margin-top: auto; }
 .github-card .fineprint { margin-top: 14px; }
 
