@@ -10,7 +10,7 @@
     <Nullable>disable</Nullable>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.8</Version>
+    <Version>2.0</Version>
     <AssemblyTitle>Stage Tour Definitive Edition Setup</AssemblyTitle>
     <Product>Stage Tour Definitive Edition</Product>
     <Company>Stage Tour Definitive Edition</Company>

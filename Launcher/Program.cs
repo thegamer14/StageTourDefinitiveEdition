@@ -27,7 +27,7 @@ namespace StageTourLauncher
         private static string ReadVersion()
         {
             var version = typeof(Program).Assembly.GetName().Version;
-            if (version == null) return "1.7";
+            if (version == null) return "2.0";
             return version.Major + "." + version.Minor + (version.Build > 0 ? "." + version.Build : "");
         }
 
@@ -1120,7 +1120,7 @@ namespace StageTourLauncher
 
             bar.Controls.Add(new Label
             {
-                Text = "BepInEx 6 + Mod Kit 0.3.1\nLauncher " + Program.Version,
+                Text = "BepInEx 6 + Mod Kit 0.4.0\nLauncher " + Program.Version,
                 ForeColor = Program.Muted,
                 Font = new Font("Segoe UI", 8f),
                 AutoSize = true,

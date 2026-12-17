@@ -15,7 +15,7 @@ namespace StageTourModKit
     /// <summary>
     /// Stage Tour content-mod loader plus a controls config layer.
     /// </summary>
-    [BepInPlugin(Guid, "Stage Tour Mod Kit", "0.3.1")]
+    [BepInPlugin(Guid, "Stage Tour Mod Kit", "0.4.0")]
     public class ModKitPlugin : BasePlugin
     {
         public const string Guid = "stagetour.modkit";

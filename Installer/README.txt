@@ -1,4 +1,4 @@
-STAGE TOUR DEFINITIVE EDITION 1.8
+STAGE TOUR DEFINITIVE EDITION 2.0
 =================================
 
 The all-in-one mod pack for STAGE TOUR on Windows.
@@ -18,6 +18,7 @@ WHAT IS INSIDE
   Mod folders, Controls and Check for updates.
 - Bundled track converter and audio decoder in ModKit\tools; no Python install needed. Source scripts are included too.
 - Mod folders in Mods\ for songs, characters, instruments and venues.
+- 551 ported instrument packs (416 guitars, 73 basses, 62 drum sets) in Mods\Instruments.
 
 UPDATE
 Click "Check for updates" in the launcher. It checks the website for a newer
@@ -55,6 +56,13 @@ with its audio decoder in ModKit\tools\bin. It needs no Python, ffmpeg or other
 separate install.
 
 The vanilla StageTour_Data\StreamingAssets\songs.pac is never changed.
+
+INSTRUMENTS
+This update includes 551 ported instrument packs in Mods\Instruments.
+Open Quickplay, pick a song and stage, then open Appearance and choose
+Guitar, Bass or Drum Set. You can also pick them in Collection. The lists are
+sorted A to Z and each pack has its own name. Drum sets sit under the drummer
+with the snare at the sticks.
 
 TROUBLESHOOTING
 - Log: BepInEx\LogOutput.log (Open log button in the launcher).

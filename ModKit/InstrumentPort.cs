@@ -87,11 +87,81 @@ namespace StageTourModKit
             { InstrumentKind.DrumSet, new[] { "DrumSet.Default", "Default" } },
         };
 
-        // Vanilla drum kit bounds inside the "Drums_NewModel_MatchingAnimatedCymbals 1"
-        // group (in that group's local space, read from the Band Setup drummer).
-        private static readonly Vector3 KitCenterLocal = new Vector3(-0.068f, 0.613f, 0.720f);
-        private const float KitDepthLocal = 1.467f;
-        private const float KitMinYLocal = -0.002f;
+        // Snare drum center (x, top y, z) in model.bin space for each drum pack.
+        // The drummer's resting stick targets sit on the snare, so the kit is
+        // placed to put its snare under those targets instead of centering the
+        // whole bounding box (which includes cymbal stands behind the kit).
+        private static readonly Dictionary<string, Vector3> DrumSnareAnchors =
+            new Dictionary<string, Vector3>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "DrumSet.Mod.AmericanIdiotLudwig", new Vector3(-0.3011f, 0.0177f, -0.0645f) },
+                { "DrumSet.Mod.GreenDayLeedy", new Vector3(-0.1474f, 0.0497f, 0.1979f) },
+                { "DrumSet.RingoLudwig", new Vector3(-0.1361f, 0.0833f, -0.0299f) },
+                { "DrumSet.TBRB.TheBeatles1968Drums", new Vector3(-0.1361f, 0.0833f, -0.0299f) },
+                { "DrumSet.TBRB.TheBeatles1969Drums", new Vector3(-0.2323f, 0.0427f, -0.0182f) },
+                { "DrumSet.TBRB.TheBeatlesBudokanDrums", new Vector3(-0.1361f, 0.0833f, -0.0299f) },
+                { "DrumSet.TBRB.TheBeatlesLoveDrums", new Vector3(-0.1361f, 0.0833f, -0.0299f) },
+                { "DrumSet.TBRB.TheBeatlesRooftopDrums", new Vector3(-0.2323f, 0.0427f, -0.0182f) },
+                { "DrumSet.TBRB.TheBeatlesSheaDrums", new Vector3(-0.1361f, 0.0833f, -0.0299f) },
+                { "DrumSet.WTDE_BH.Adam", new Vector3(-0.2323f, 0.0427f, -0.0182f) },
+                { "DrumSet.WTDE_BH.Swift", new Vector3(-0.3160f, 0.0528f, -0.0032f) },
+                { "DrumSet.WTDE_EXTRAS.NoDoubtDrums", new Vector3(-0.3404f, -0.1502f, -0.0500f) },
+                { "DrumSet.WTDE_EXTRAS.NoDoubtDrumsNoMocap", new Vector3(-0.2721f, -0.1267f, -0.0440f) },
+                { "DrumSet.WTDE_EXTRAS.THUGKissDrums", new Vector3(-0.2971f, 0.0470f, -0.0146f) },
+                { "DrumSet.WTDE_GH3.ArtdecoDoubleKick", new Vector3(-0.1209f, 0.0050f, 0.2757f) },
+                { "DrumSet.WTDE_GH3.BetaWikkerDoubleKick", new Vector3(-0.1202f, 0.0077f, 0.2610f) },
+                { "DrumSet.WTDE_GH3.BudokanQuadKick", new Vector3(-0.1171f, 0.0015f, 0.0361f) },
+                { "DrumSet.WTDE_GH3.DiveSingleKick", new Vector3(-0.1798f, 0.0484f, 0.0346f) },
+                { "DrumSet.WTDE_GH3.HellQuadKick", new Vector3(-0.0478f, 0.0237f, 0.0281f) },
+                { "DrumSet.WTDE_GH3.PartySingleKick", new Vector3(-0.2554f, 0.0668f, -0.0535f) },
+                { "DrumSet.WTDE_GH3.PrisonDoubleKick", new Vector3(-0.1209f, 0.0050f, 0.2757f) },
+                { "DrumSet.WTDE_GH3.VideoSingleKick", new Vector3(-0.2730f, 0.0752f, -0.0202f) },
+                { "DrumSet.WTDE_GH3.WikkerDoubleKick", new Vector3(-0.1202f, 0.0077f, 0.1117f) },
+                { "DrumSet.WTDE_GH5.Cash", new Vector3(-0.2323f, 0.0427f, -0.0182f) },
+                { "DrumSet.WTDE_GH5.Nirvana", new Vector3(-0.2323f, 0.0427f, -0.0182f) },
+                { "DrumSet.WTDE_GH5.Santana", new Vector3(-0.2323f, 0.0427f, -0.0182f) },
+                { "DrumSet.WTDE_GH5.Shirley", new Vector3(-0.2323f, 0.0427f, -0.0182f) },
+                { "DrumSet.WTDE_GH5.SingleKick", new Vector3(-0.3160f, 0.0528f, -0.0032f) },
+                { "DrumSet.WTDE_GHA.HofSingleKick", new Vector3(-0.2179f, 0.0479f, -0.0602f) },
+                { "DrumSet.WTDE_GHA.JpplaySingleKick", new Vector3(-0.2179f, 0.0479f, -0.1966f) },
+                { "DrumSet.WTDE_GHA.MaxkcSingleKick", new Vector3(-0.2179f, 0.0476f, -0.0602f) },
+                { "DrumSet.WTDE_GHA.NinelivesSingleKick", new Vector3(-0.1817f, 0.0480f, -0.1393f) },
+                { "DrumSet.WTDE_GHA.NipmucSingleKick", new Vector3(-0.2265f, 0.0509f, -0.0955f) },
+                { "DrumSet.WTDE_GHA.OrpheumSingleKick", new Vector3(-0.2179f, 0.0475f, -0.0602f) },
+                { "DrumSet.WTDE_GHM.DoubleKick", new Vector3(-0.2164f, 0.0392f, -0.0190f) },
+                { "DrumSet.WTDE_GHM.Lars", new Vector3(-0.0211f, -0.0123f, 0.1030f) },
+                { "DrumSet.WTDE_GHM.LarsArgh", new Vector3(-0.0211f, -0.0123f, 0.1030f) },
+                { "DrumSet.WTDE_GHM.LarsDonnington", new Vector3(-0.0211f, -0.0123f, 0.1030f) },
+                { "DrumSet.WTDE_GHM.LarsKingnothing", new Vector3(-0.0211f, -0.0123f, 0.1030f) },
+                { "DrumSet.WTDE_GHM.LarsSanitarium", new Vector3(-0.0211f, -0.0123f, 0.1030f) },
+                { "DrumSet.WTDE_GHM.LarsScaryguy", new Vector3(-0.0211f, -0.0123f, 0.1030f) },
+                { "DrumSet.WTDE_GHM.LarsSummer", new Vector3(-0.0211f, -0.0123f, 0.1030f) },
+                { "DrumSet.WTDE_GHM.LarsYma", new Vector3(-0.0211f, -0.0123f, 0.1030f) },
+                { "DrumSet.WTDE_GHM.LarsZombielars", new Vector3(-0.0211f, -0.0123f, 0.1030f) },
+                { "DrumSet.WTDE_GHM.QuadKick", new Vector3(-0.1390f, 0.0439f, -0.0120f) },
+                { "DrumSet.WTDE_GHM.SingleKick", new Vector3(-0.2323f, 0.0427f, -0.0182f) },
+                { "DrumSet.WTDE_GHVH.Alex1", new Vector3(-0.0125f, 0.0649f, 0.0786f) },
+                { "DrumSet.WTDE_GHVH.Alex2", new Vector3(-0.0045f, 0.0656f, 0.0730f) },
+                { "DrumSet.WTDE_GHVH.Alex3", new Vector3(-0.0123f, 0.0598f, 0.0626f) },
+                { "DrumSet.WTDE_GHVH.Alex4", new Vector3(-0.0111f, 0.0613f, 0.0684f) },
+                { "DrumSet.WTDE_GHVH.Alex5", new Vector3(-0.0033f, 0.0636f, 0.1389f) },
+                { "DrumSet.WTDE_GHVH.DoubleKick", new Vector3(-0.2890f, 0.0263f, -0.0065f) },
+                { "DrumSet.WTDE_GHVH.QuadKick", new Vector3(-0.0819f, 0.0279f, -0.0072f) },
+                { "DrumSet.WTDE_GHVH.SingleKick", new Vector3(-0.2369f, 0.0285f, -0.0207f) },
+                { "DrumSet.WTDE_GHWOR.DoubleKick", new Vector3(-0.1168f, 0.0318f, 0.0130f) },
+                { "DrumSet.WTDE_GHWOR.NewDoubleKick", new Vector3(-0.1544f, 0.0426f, 0.0010f) },
+                { "DrumSet.WTDE_GHWOR.NewTriple", new Vector3(-0.2342f, 0.0427f, 0.1115f) },
+                { "DrumSet.WTDE_GHWOR.SingleKick", new Vector3(-0.3163f, 0.0544f, -0.0031f) },
+                { "DrumSet.WTDE_GHWT.DoubleKick", new Vector3(-0.1169f, 0.0457f, 0.0131f) },
+                { "DrumSet.WTDE_GHWT.DrumKit", new Vector3(-0.2460f, 0.1772f, -0.0428f) },
+                { "DrumSet.WTDE_GHWT.QuadKick", new Vector3(-0.0820f, 0.0370f, -0.0067f) },
+                { "DrumSet.WTDE_GHWT.SingleKick", new Vector3(-0.2057f, 0.0569f, 0.0234f) },
+            };
+
+        // Vanilla snare drum center and top height in kit group local space.
+        private static readonly Vector3 DrumSnareTarget = new Vector3(-0.225f, 0.72f, 0.37f);
+        private const float DrumSnareFallbackX = -0.15f;
+        private const float DrumSnareFallbackTop = 0.52f;
 
         private static bool _installed;
         private static bool _savedProfileRead;
@@ -204,11 +274,14 @@ namespace StageTourModKit
                             AssetName = Str("AssetName") ?? Sanitize(name),
                             DisplayName = Str("DisplayName") ?? name,
                             Description = Str("Description") ?? "",
-                            GroupId = Str("VariantGroup"),
-                            GroupDisplay = Str("VariantDisplayName"),
                         };
-                        if (string.IsNullOrEmpty(pack.GroupDisplay)) pack.GroupDisplay = pack.GroupId;
-                        pack.GroupAssetName = pack.GroupId == null ? null : "Group" + Sanitize(pack.GroupId);
+                        // One variant group per mod pack: the Quickplay Appearance
+                        // menu lists variant groups, so shared groups (for example
+                        // "Band Hero") hide instrument names. A private group makes
+                        // each mod instrument its own sorted row with its own name.
+                        pack.GroupId = pack.Id;
+                        pack.GroupDisplay = pack.DisplayName;
+                        pack.GroupAssetName = "Group" + Sanitize(pack.GroupId);
                         pack.CarrierId = Str("CarrierId");
                         pack.CarrierName = Str("CarrierName");
                         if (string.IsNullOrEmpty(pack.CarrierId) || string.IsNullOrEmpty(pack.CarrierName))
@@ -418,6 +491,17 @@ namespace StageTourModKit
             return null;
         }
 
+        /// <summary>True when the transform is one of our model holders or inside one.</summary>
+        private static bool IsOurHolder(Transform tr)
+        {
+            for (var cur = tr; cur != null; cur = cur.parent)
+            {
+                var n = cur.name;
+                if (n.StartsWith("Ours", StringComparison.Ordinal) && n.EndsWith("Model", StringComparison.Ordinal)) return true;
+            }
+            return false;
+        }
+
         /// <summary>Removes our model holders that belong to another pack.</summary>
         internal static void RemoveOtherMarkers(Transform root, Pack keep)
         {
@@ -430,6 +514,10 @@ namespace StageTourModKit
                     var n = tr.name;
                     if (!n.StartsWith("Ours", StringComparison.Ordinal) || !n.EndsWith("Model", StringComparison.Ordinal)) continue;
                     if (keep != null && n == keep.Marker) continue;
+                    // Destroy is delayed to the end of the frame. Hide the old
+                    // holder now, so it cannot be picked as the anchor below and
+                    // cannot overlap the new model for one frame.
+                    try { tr.gameObject.SetActive(false); } catch { }
                     UnityEngine.Object.Destroy(tr.gameObject);
                 }
             }
@@ -495,6 +583,9 @@ namespace StageTourModKit
                 foreach (var mr in root.GetComponentsInChildren<MeshRenderer>(true))
                 {
                     if (mr == null) continue;
+                    // Old holders are destroyed at the end of the frame and are
+                    // still in this list. Never use one of our parts as anchor.
+                    if (IsOurHolder(mr.transform)) continue;
                     try
                     {
                         var mf = mr.GetComponent<MeshFilter>();
@@ -621,14 +712,22 @@ namespace StageTourModKit
             holder.transform.SetParent(kitGroup, false);
             holder.transform.localRotation = Quaternion.identity;
             Bounds own = ModelBounds(pack);
-            // Fit the kit depth to the vanilla kit bounds, keep the kit floor
-            // and center it where the vanilla kit sits relative to the drummer.
-            float s = own.size.z > 0.05f ? KitDepthLocal / own.size.z : 1f;
+            // Put the snare under the drummer's resting stick targets. The
+            // model bounds include cymbal stands behind the kit, so centering
+            // the bounds pushes the snare too far forward.
+            Vector3 snare;
+            if (!DrumSnareAnchors.TryGetValue(pack.Id, out snare))
+                snare = new Vector3(own.center.x + own.size.x * DrumSnareFallbackX,
+                                    own.min.y + own.size.y * DrumSnareFallbackTop,
+                                    own.center.z);
+            float floor = own.min.y;
+            float snareHeight = Mathf.Max(0.05f, snare.y - floor);
+            float s = DrumSnareTarget.y / snareHeight;
             holder.transform.localScale = Vector3.one * s;
             holder.transform.localPosition = new Vector3(
-                KitCenterLocal.x - own.center.x * s,
-                KitMinYLocal + own.size.y * s * 0.5f - own.center.y * s,
-                KitCenterLocal.z - own.center.z * s);
+                DrumSnareTarget.x - snare.x * s,
+                -floor * s,
+                DrumSnareTarget.z - snare.z * s);
             holder.layer = kitGroup.gameObject.layer;
             AttachParts(holder.transform, pack);
             Log.LogInfo("SWAP [" + why + "] " + pack.LogName + " id=" + pack.Id + " kitGroup=" + PathOf(kitGroup) + " disabled=" + disabled +
@@ -1308,7 +1407,7 @@ namespace StageTourModKit
 
         /// <summary>Sorts flat instrument lists (for example the drum set page) by name.</summary>
         private static bool ShowCosmeticListPrefix(CosmeticPanel __instance,
-            ref Il2CppSystem.Collections.Generic.List<Cosmetic> cosmetics,
+            Il2CppSystem.Collections.Generic.List<Cosmetic> cosmetics,
             BandMemberProfile bandMemberProfile, CosmeticType cosmeticType)
         {
             try
@@ -1328,9 +1427,10 @@ namespace StageTourModKit
                     else if (a.Pointer != b.Pointer) same = false;
                 }
                 if (same) return true;
-                var sorted = new Il2CppSystem.Collections.Generic.List<Cosmetic>();
-                for (int i = 0; i < n; i++) sorted.Add(items[i]);
-                cosmetics = sorted;
+                // Write the sorted order into the caller's list. A ref
+                // assignment to a class parameter is not guaranteed to write
+                // back under Harmony on IL2CPP.
+                for (int i = 0; i < n; i++) cosmetics[i] = items[i];
                 if (!_bandListLogged) { _bandListLogged = true; Log.LogInfo("band setup: sorted instrument list " + n + " rows"); }
                 return true;
             }

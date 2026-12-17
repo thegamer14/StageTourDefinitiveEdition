@@ -25,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 BUILD = os.path.join(HERE, 'build')
 DIST = os.path.join(HERE, 'dist')
-VERSION = '1.8'
+VERSION = '2.0'
 
 TOOLS = [
     'convert_song.py', 'import_song.py', 'convert_chart.py', 'chart_file.py',
@@ -175,6 +175,43 @@ def stage_payload(launcher_exe, plugin_dll):
     os.makedirs(os.path.join(stage, 'Mods'), exist_ok=True)
     shutil.copy2(os.path.join(ROOT, 'Mods', 'README.md'), os.path.join(stage, 'Mods', 'README.md'))
     shutil.copy2(os.path.join(ROOT, 'Mods', 'manifest.example.json'), os.path.join(stage, 'Mods', 'manifest.example.json'))
+
+    # Ported instrument packs ship with the installer. They stay out of git,
+    # but the public installer payload includes the local Mods/Instruments tree.
+    # Copy only runtime files (manifest, model and textures) so authoring
+    # folders such as src/ with blend files, scripts and logs do not ship.
+    instruments_src = os.path.join(ROOT, 'Mods', 'Instruments')
+    if not os.path.isdir(instruments_src):
+        raise SystemExit('missing instrument packs: ' + instruments_src)
+    instruments_dst = os.path.join(stage, 'Mods', 'Instruments')
+    if os.path.exists(instruments_dst):
+        shutil.rmtree(instruments_dst)
+    os.makedirs(instruments_dst)
+    staged_packs = 0
+    for pack in sorted(os.listdir(instruments_src)):
+        src_pack = os.path.join(instruments_src, pack)
+        if not os.path.isdir(src_pack):
+            continue
+        manifest = os.path.join(src_pack, 'manifest.json')
+        model = os.path.join(src_pack, 'model.bin')
+        if not os.path.isfile(manifest) or not os.path.isfile(model):
+            raise SystemExit('instrument pack is incomplete: ' + src_pack)
+        dst_pack = os.path.join(instruments_dst, pack)
+        os.makedirs(dst_pack, exist_ok=True)
+        shutil.copy2(manifest, dst_pack)
+        shutil.copy2(model, dst_pack)
+        tex_src = os.path.join(src_pack, 'textures')
+        if os.path.isdir(tex_src):
+            tex_dst = os.path.join(dst_pack, 'textures')
+            os.makedirs(tex_dst, exist_ok=True)
+            for name in sorted(os.listdir(tex_src)):
+                src_file = os.path.join(tex_src, name)
+                if name.lower().endswith('.png') and os.path.isfile(src_file):
+                    shutil.copy2(src_file, tex_dst)
+        staged_packs += 1
+    if staged_packs == 0:
+        raise SystemExit('no instrument packs found in ' + instruments_src)
+    print('instrument packs staged: %d' % staged_packs)
 
     # Keep user data out of the package.
     for forbidden in ('Mods/native_pac.txt', 'Mods/songs_custom.pac', 'Mods/controls/bindings.json'):

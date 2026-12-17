@@ -75,7 +75,7 @@ namespace StageTourSetup
         private static string ReadVersion()
         {
             var version = typeof(Program).Assembly.GetName().Version;
-            if (version == null) return "1.8";
+            if (version == null) return "2.0";
             return version.Major + "." + version.Minor + (version.Build > 0 ? "." + version.Build : "");
         }
         public const string PayloadResource = "payload.zip";
@@ -704,7 +704,7 @@ namespace StageTourSetup
 
             var blurb = new Label
             {
-                Text = "This installs the mod loader, Mod Kit, bundled track converter and Mod Launcher\r\ninto your Stage Tour folder. Your songs.pac and key bindings stay untouched.",
+                Text = "This installs the mod loader, Mod Kit, instrument packs, track converter and Mod Launcher\r\ninto your Stage Tour folder. Your songs.pac and key bindings stay untouched.",
                 Font = new Font("Segoe UI", 9f),
                 ForeColor = Muted,
                 AutoSize = true,

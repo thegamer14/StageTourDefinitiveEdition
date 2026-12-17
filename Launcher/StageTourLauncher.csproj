@@ -9,7 +9,7 @@
     <Nullable>disable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\Installer\icon.ico</ApplicationIcon>
-    <Version>1.8</Version>
+    <Version>2.0</Version>
     <Product>Stage Tour Definitive Edition</Product>
   </PropertyGroup>
 
