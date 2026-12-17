@@ -1,10 +1,10 @@
 {
   "name": "Stage Tour Definitive Edition",
-  "version": "2.0",
+  "version": "2.1",
   "filename": "StageTourDefinitiveEdition-Setup.exe",
-  "bytes": 373229056,
-  "megabytes": 355.9,
-  "sha256": "fec83caf5a4e4014bedde74df7122aaddf46e526b5735a37fa637a881a2347b0",
+  "bytes": 373307904,
+  "megabytes": 356.0,
+  "sha256": "dd70a641167c3a0bdb17edaf8c0deb869a38cc6d1154edbbf6745ce47c0251ef",
   "url": "/download",
   "built": "2026-12-17",
   "requires": "Windows 10 or 11 (64-bit) and Stage Tour on Steam"
