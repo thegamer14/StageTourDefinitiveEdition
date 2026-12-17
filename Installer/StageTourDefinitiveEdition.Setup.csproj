@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>StageTourDefinitiveEdition-Setup</AssemblyName>
+    <RootNamespace>StageTourSetup</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ApplicationIcon>icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.8</Version>
+    <AssemblyTitle>Stage Tour Definitive Edition Setup</AssemblyTitle>
+    <Product>Stage Tour Definitive Edition</Product>
+    <Company>Stage Tour Definitive Edition</Company>
+    <Description>One-click installer for the Stage Tour Definitive Edition mod pack.</Description>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <DefaultItemExcludes>$(DefaultItemExcludes);build\**;dist\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.IO.Compression" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="build/payload.zip" LogicalName="payload.zip" />
+    <EmbeddedResource Include="logo-mark.png" LogicalName="logo-mark.png" />
+  </ItemGroup>
+
+</Project>

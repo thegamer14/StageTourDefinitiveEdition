@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>StageTourModLauncher</AssemblyName>
+    <RootNamespace>StageTourLauncher</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\Installer\icon.ico</ApplicationIcon>
+    <Version>1.8</Version>
+    <Product>Stage Tour Definitive Edition</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\Installer\logo-mark.png" LogicalName="logo-mark.png" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,41 @@
+Stage Tour Definitive Edition converter - third-party components
+
+The bundled converter (StageTourConverter.exe) and its audio decoder include:
+
+- Python 3.14 runtime (Python Software Foundation License Version 2)
+  https://www.python.org/
+  License: licenses/PYTHON-LICENSE.txt
+
+- Pillow 13.0.0 (HPND License)
+  https://python-pillow.org/
+  License: licenses/PILLOW-LICENSE.txt
+
+- cryptography 50.0.2 (Apache License 2.0 or BSD 3-Clause)
+  https://cryptography.io/
+  Licenses: licenses/CRYPTOGRAPHY-LICENSE.txt,
+            licenses/CRYPTOGRAPHY-LICENSE-APACHE.txt,
+            licenses/CRYPTOGRAPHY-LICENSE-BSD.txt
+
+- Nautilus MOGG reader, decryption schedule and key constants
+  (MIT License, Copyright (c) 2013-2026 Nemo)
+  https://github.com/NemosNautilus/Nautilus
+  License: licenses/NAUTILUS-LICENSE.txt
+
+- MakeMogg 0x0B MOGG format and encryption research (MIT License,
+  Copyright (c) 2021 Maxton)
+  https://github.com/maxton/makemogg
+  License: licenses/MAKEMOGG-LICENSE.txt
+
+- PyInstaller 6.22.3 bootloader (GPL 2.0 with bootloader exception)
+  https://pyinstaller.org/
+  License: licenses/PYINSTALLER-COPYING.txt
+
+- FFmpeg 9.0.2 essentials build (GNU General Public License version 3)
+  https://ffmpeg.org/
+  License: bin/FFMPEG-LICENSE.txt
+  Source: https://ffmpeg.org/download.html and
+          https://github.com/GyanD/codexffmpeg
+  The ffmpeg.exe binary is redistributed unmodified from the imageio-ffmpeg
+  0.8.2 wheel (BSD 2-Clause, see licenses/IMAGEIO-FFMPEG-LICENSE.txt).
+
+All bundled components keep their own licenses.

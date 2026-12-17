@@ -1,0 +1,94 @@
+# Stage Tour Definitive Edition
+
+All-in-one mod pack for **Stage Tour** on Windows. One installer finds your Steam copy and adds the mod loader, Mod Launcher, custom track converter, mod folders and key bindings that stay bound.
+
+**Download:** https://stde.freebuff.site  
+**Website source:** `Website/`
+
+## VirusTotal check
+
+`StageTourModLauncher.exe`, the launcher bundled in the installer, was checked on VirusTotal.
+
+| Item | Value |
+| --- | --- |
+| File | `StageTourModLauncher.exe` |
+| Size | 68.64 MB |
+| Result | **0 / 61** security vendors flagged this file as malicious |
+| SHA-256 | `9c94abf7d57b2e665445271b57033537eab75d75798a9c0e83e35131f4b7ff18` |
+| Report | https://www.virustotal.com/gui/file/9c94abf7d57b2e665445271b57033537eab75d75798a9c0e83e35131f4b7ff18/detection |
+
+The report screenshot is in [`Website/public/assets/virustotal-check.webp`](Website/public/assets/virustotal-check.webp).
+
+This scan covers `StageTourModLauncher.exe`, not the installer wrapper. The installer is new and not code-signed, so Windows SmartScreen can show a warning. Use the official website or this repository to check the files.
+
+## What is in this repository
+
+| Path | Contents |
+| --- | --- |
+| `Launcher/` | C# source for `StageTourModLauncher.exe` (Windows Forms, .NET 8): Play with mods, Play without mods, Convert track, Mod folders, Controls and updates |
+| `Installer/` | C# source for `StageTourDefinitiveEdition-Setup.exe`, payload build script (`build.py`), converter build script and logo assets |
+| `ModKit/` | C# source for the BepInEx 6 IL2CPP plugin (`StageTourModKit.dll`): custom tracks, instrument packs, controls, lip sync and flow fixes |
+| `ModKit/PacExtract/` | Standalone .NET tool that decrypts and extracts `songs.pac` for inspection |
+| `ModKit/tools/` | Python track converter scripts, chart/audio helpers, build notes and third-party notices |
+| `Website/` | Public website: static HTML/CSS/JS in `public/`, Worker entrypoint and local preview server |
+| `StageTourDefinitiveEdition-README.txt` | Player readme installed with the mod pack |
+
+## Build from source
+
+You need Windows, .NET 8 SDK (and .NET 6 SDK for PacExtract), Python 3 and a copy of Stage Tour with BepInEx 6 installed for the Mod Kit references.
+
+### Mod Launcher
+
+```bash
+cd Launcher
+dotnet build -c Release
+```
+
+### Mod Kit plugin
+
+The plugin references Unity and game interop DLLs from `BepInEx/` in the game folder. By default `GameRoot` is the parent folder of `ModKit/`. Set it if your game is elsewhere:
+
+```bash
+cd ModKit
+dotnet build -c Release -p:GameRoot="C:\Program Files (x86)\Steam\steamapps\common\STAGE TOUR"
+```
+
+Copy `bin/Release/net6.0/StageTourModKit.dll` to `BepInEx/plugins/` in the game folder.
+
+### PacExtract
+
+```bash
+cd ModKit/PacExtract
+dotnet build -c Release
+```
+
+### Installer and website metadata
+
+```bash
+python Installer/build.py
+```
+
+This builds the plugin, publishes the self-contained Mod Launcher, packs the payload, builds `Installer/dist/StageTourDefinitiveEdition-Setup.exe` and writes `Website/public/version.json` (version, size and SHA-256 shown on the site). The script fetches the converter toolchain into `Installer/build/` when needed.
+
+### Website local preview
+
+```bash
+node Website/dev-server.mjs
+```
+
+Open `http://127.0.0.1:8787`. The dev server serves `/download` from `Installer/dist/StageTourDefinitiveEdition-Setup.exe` when that file exists.
+
+## Not included in this repository
+
+- Game files and game data from Stage Tour.
+- Music, songs, custom track packs, instrument packs, venues and characters.
+- BepInEx and .NET runtime binaries, prebuilt executables, compiled build output and bundled converter binaries.
+- Deployment files and credentials for the website.
+
+See `ModKit/tools/THIRD-PARTY-NOTICES.txt` and `ModKit/tools/licenses/` for third-party components used by the converter.
+
+## Notes
+
+- This is a fan-made mod project. It is not affiliated with or endorsed by RedOctane Games, Steam or the Stage Tour developers.
+- Use mods offline only. Do not use mods in online sessions or on leaderboards.
+- The mod pack never changes `StageTour_Data/StreamingAssets/songs.pac`. Custom tracks are stored in separate package files under `Mods/`.

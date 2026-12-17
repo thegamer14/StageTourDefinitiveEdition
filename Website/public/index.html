@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stage Tour Definitive Edition — one-click mod pack for Stage Tour</title>
+  <meta name="description" content="Stage Tour Definitive Edition is the all-in-one mod pack for Stage Tour on Windows. One installer finds your game and adds the mod loader, Mod Launcher, custom track converter and key bindings that stick.">
+  <meta name="theme-color" content="#0a0c11">
+  <meta property="og:title" content="Stage Tour Definitive Edition">
+  <meta property="og:description" content="One download. One click. It finds your Stage Tour folder and installs the whole mod stack.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/quickplay.webp">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preload" href="assets/fonts/barlow-condensed-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="container nav-wrap">
+      <a class="brand" href="#top" aria-label="Stage Tour Definitive Edition — back to top">
+        <img src="assets/icon.png" width="50" height="50" alt="">
+        <span class="brand-text">
+          <span class="brand-top">STAGE TOUR</span>
+          <span class="brand-sub">DEFINITIVE EDITION</span>
+        </span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-lines" aria-hidden="true"></span>
+        <span class="sr-only">Menu</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#inside">What's inside</a>
+        <a href="#virustotal">VirusTotal Check</a>
+        <a href="#updates">Updates</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/thegamer14/StageTourDefinitiveEdition" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn btn-primary btn-sm" href="#download">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-one" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-two" aria-hidden="true"></div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> MOD PACK FOR STAGE TOUR ON WINDOWS</p>
+          <h1 class="hero-title" id="hero-title">
+            <span class="hero-title-top">STAGE TOUR</span>
+            <span class="hero-title-main">DEFINITIVE</span>
+            <span class="hero-title-main hero-title-accent">EDITION</span>
+          </h1>
+          <p class="lede">One download. One click. Setup finds your game, installs the whole mod stack, and puts the launcher right beside <code>StageTour.exe</code>.</p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-xl" href="/download" download data-download>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16"/></svg>
+              <span class="btn-stack">
+                <strong>Download for Windows</strong>
+                <small>v<span data-version>1.8</span> &middot; <span data-size>169.6 MB</span> &middot; Setup.exe</small>
+              </span>
+            </a>
+            <a class="btn btn-ghost btn-xl" href="#how">See how it works</a>
+          </div>
+
+          <ul class="hero-points" role="list">
+            <li><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>Auto-finds your Steam copy</li>
+            <li><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>Keeps your mods and keys</li>
+            <li><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>Never touches <code>songs.pac</code></li>
+            <li><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg><a href="#virustotal">0/61 on VirusTotal</a></li>
+          </ul>
+        </div>
+
+        <div class="hero-visual">
+          <div class="screenshot-frame">
+            <div class="frame-bar" aria-hidden="true">
+              <span class="frame-dots"><i></i><i></i><i></i></span>
+              <em>Quickplay &mdash; custom track loaded</em>
+              <span class="frame-tag">IN-GAME</span>
+            </div>
+            <img src="assets/quickplay.webp" width="1200" height="675" alt="Stage Tour Quickplay screen with the custom track The Search by NF selected and its album art on the right." fetchpriority="high">
+          </div>
+          <div class="float-card float-top" aria-hidden="true">
+            <span class="fc-icon"><svg class="icon" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></svg></span>
+            <span><strong>Installed</strong><small>BepInEx 6 &middot; Mod Kit &middot; Launcher</small></span>
+          </div>
+          <div class="float-card float-bottom" aria-hidden="true">
+            <span class="fc-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm10-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z"/></svg></span>
+            <span><strong>Custom tracks</strong><small>Clone Hero, YARG &amp; .con</small></span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-fade" aria-hidden="true"></div>
+    </section>
+
+    <section class="ticker" aria-label="Mod pack highlights">
+      <div class="container ticker-row">
+        <span>ONE-CLICK INSTALL</span><i aria-hidden="true">&#9670;</i>
+        <span>KEYS THAT STAY BOUND</span><i aria-hidden="true">&#9670;</i>
+        <span>CUSTOM TRACK CONVERTER</span><i aria-hidden="true">&#9670;</i>
+        <span>VANILLA MODE INCLUDED</span><i aria-hidden="true">&#9670;</i>
+        <span>PLAYS OFFLINE</span>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">Everything in one place</p>
+          <h2>The whole mod stack, <span class="accent-text">already put together.</span></h2>
+          <p>Stage Tour Definitive Edition wraps the mod loader, plugin, launcher and track tools into one installer that works with the game you already own.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16"/></svg>
+            </div>
+            <span class="feature-tag">INSTALL</span>
+            <h3>One-click setup</h3>
+            <p>Setup scans your Steam libraries, finds the folder with <code>StageTour.exe</code>, and puts every file where it belongs. Nothing to unzip or copy by hand.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M4 12h4M12 12h8"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+            </div>
+            <span class="feature-tag">CONTROLS</span>
+            <h3>Keys that stay put</h3>
+            <p>Remap any action in the launcher. The Mod Kit writes your bindings to every live input set and re-applies them if the game reloads, so custom keys do not drop out mid-session.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm10-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z"/></svg>
+            </div>
+            <span class="feature-tag">SONGS</span>
+            <h3>Custom track converter</h3>
+            <p>Turn Clone Hero or YARG song folders or Rock Band <code>.con</code> packages into Stage Tour tracks. It keeps every audio stem, puts up to 29 custom tracks in one package, and can import your older packages. Add, replace, remove and import tracks from the launcher.</p>
+            <p class="card-note">No Python, ffmpeg or other install needed. The converter and its audio decoder are in the installer.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+            </div>
+            <span class="feature-tag">PLAY</span>
+            <h3>Modded or vanilla</h3>
+            <p>Launch with mods or play without mods. The vanilla button skips BepInEx for that session, so you can jump between modded and clean play whenever you want.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.4 3 7.4 7 9 4-1.6 7-4.6 7-9V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>
+            </div>
+            <span class="feature-tag">SAFE</span>
+            <h3>Vanilla songs untouched</h3>
+            <p>The installer never edits <code>StageTour_Data\StreamingAssets\songs.pac</code>. Custom tracks live in their own <code>Mods\songs_custom.pac</code> package that the plugin loads instead.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M7 21h10M8 12h3M13 12h3M8 15h3"/></svg>
+            </div>
+            <span class="feature-tag">LAUNCHER</span>
+            <h3>A proper launcher</h3>
+            <p>Play, convert tracks, change keys, open logs and see where each mod goes from one clean window. The launcher and converter ship with their own runtimes, so there is no .NET or Python download.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="how">
+      <div class="container">
+        <div class="how-grid">
+          <div class="how-copy">
+            <div class="section-head left reveal">
+              <p class="kicker">Three steps, about a minute</p>
+              <h2>From download to <span class="accent-text">playing with mods.</span></h2>
+              <p>No manual file copying. No hunting for the game folder. Setup handles the boring part.</p>
+            </div>
+
+            <ol class="steps" role="list">
+              <li class="step reveal">
+                <span class="step-num" aria-hidden="true">01</span>
+                <div>
+                  <h3>Download the installer</h3>
+                  <p>Grab <code>StageTourDefinitiveEdition-Setup.exe</code>. It is about <span data-size>169.6 MB</span> and runs on Windows 10 or 11.</p>
+                </div>
+              </li>
+              <li class="step reveal">
+                <span class="step-num" aria-hidden="true">02</span>
+                <div>
+                  <h3>Run Setup</h3>
+                  <p>Setup finds Stage Tour automatically. If Steam lives in a custom folder, pick the folder that holds <code>StageTour.exe</code> and click <strong>Install</strong>.</p>
+                </div>
+              </li>
+              <li class="step reveal">
+                <span class="step-num" aria-hidden="true">03</span>
+                <div>
+                  <h3>Launch and play</h3>
+                  <p>The Mod Launcher opens. Click <strong>PLAY WITH MODS</strong> and pick a song. If the very first start loads no mods, start the game once more &mdash; Windows checks new files on first use.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <aside class="install-panel reveal" aria-label="What Setup adds to your game folder">
+            <div class="panel-head">
+              <span class="panel-dot" aria-hidden="true"></span>
+              <span>WHAT SETUP ADDS</span>
+            </div>
+            <pre class="tree" aria-label="Game folder layout"><span class="tree-dim">STAGE TOUR/</span>
+├─ <span class="tree-white">StageTour.exe</span>              <span class="tree-dim">your game</span>
+├─ <span class="tree-orange">StageTourModLauncher.exe</span>   <span class="tree-dim">new</span>
+├─ <span class="tree-orange">BepInEx/</span>                   <span class="tree-dim">mod loader + Mod Kit</span>
+├─ <span class="tree-orange">ModKit/tools/</span>              <span class="tree-dim">track converter</span>
+├─ <span class="tree-orange">dotnet/</span>                    <span class="tree-dim">mod loader runtime</span>
+├─ <span class="tree-orange">winhttp.dll</span>               <span class="tree-dim">mod loader hook</span>
+└─ <span class="tree-orange">Mods/</span>                      <span class="tree-dim">packs, controls, tracks</span></pre>
+            <ul class="panel-list" role="list">
+              <li><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg><span><strong>Checks first.</strong> Stage Tour must be closed and <code>StageTour.exe</code> must be in the folder.</span></li>
+              <li><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg><span><strong>Keeps your files.</strong> Existing <code>bindings.json</code>, custom tracks and other mod folders stay as they are.</span></li>
+              <li><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg><span><strong>Asks only if needed.</strong> If Windows blocks writes to the game folder, Setup offers to run as administrator.</span></li>
+              <li><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg><span><strong>Works offline.</strong> The mod loader is inside the installer; Setup does not download anything.</span></li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="inside">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">Inside the box</p>
+          <h2>Everything you need. <span class="accent-text">Nothing to assemble.</span></h2>
+          <p>Each piece is set up for Stage Tour and bundled in the installer.</p>
+        </div>
+
+        <div class="inside-grid">
+          <div class="component-list reveal">
+            <div class="component-row">
+              <span class="comp-badge" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>
+              </span>
+              <div><h3>Mod loader</h3><p>BepInEx 6.0.0-be.793 for Unity IL2CPP, bundled and ready to load the plugin.</p></div>
+              <span class="comp-tag">BUNDLED</span>
+            </div>
+            <div class="component-row">
+              <span class="comp-badge" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M9 4 4 7v10l5 3 5-3V7L9 4Zm0 0v13m10-9-5 2.5V17l5-2.5V8Z"/></svg>
+              </span>
+              <div><h3>Mod Kit plugin</h3><p>Loads custom packages through the game's own loader and keeps your key bindings applied to every live input set.</p></div>
+              <span class="comp-tag">0.3.0</span>
+            </div>
+            <div class="component-row">
+              <span class="comp-badge" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8"/></svg>
+              </span>
+              <div><h3>Mod Launcher</h3><p>Play with mods, play without mods, convert and manage custom tracks, open mod folders and change keys in one window.</p></div>
+              <span class="comp-tag">SELF-CONTAINED</span>
+            </div>
+            <div class="component-row">
+              <span class="comp-badge" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm10-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z"/></svg>
+              </span>
+              <div><h3>Track tools</h3><p>Bundled Clone Hero / YARG and Rock Band <code>.con</code> converter with its audio decoder, template data, art for 29 custom track slots and source scripts in <code>ModKit\tools</code>. No Python install needed.</p></div>
+              <span class="comp-tag">INCLUDED</span>
+            </div>
+            <div class="component-row">
+              <span class="comp-badge" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6v6H9zM5 9h4M15 9h4M5 15h4M15 15h4M9 5v4M15 5v4M9 15v4M15 15v4"/></svg>
+              </span>
+              <div><h3>Input data</h3><p>The game's action list and default keys, so the Controls tab is ready before your first launch.</p></div>
+              <span class="comp-tag">READY</span>
+            </div>
+          </div>
+
+          <div class="launcher-wrap reveal">
+            <div class="launcher-mock" role="img" aria-label="Mockup of the Stage Tour Definitive Edition Mod Launcher on its Play tab.">
+              <div class="lm-titlebar">
+                <span class="lm-brand">STAGE TOUR <em>DEFINITIVE EDITION</em></span>
+                <span class="lm-win" aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+              <div class="lm-body">
+                <div class="lm-side">
+                  <span class="lm-tab active">Play</span>
+                  <span class="lm-tab">Convert track</span>
+                  <span class="lm-tab">Mod folders</span>
+                  <span class="lm-tab">Controls</span>
+                  <small>BepInEx 6 + Mod Kit 0.3</small>
+                </div>
+                <div class="lm-main">
+                  <p class="lm-heading">Start the game</p>
+                  <div class="lm-buttons">
+                    <span class="lm-btn primary">PLAY WITH MODS</span>
+                    <span class="lm-btn">Play without mods</span>
+                    <span class="lm-btn">Install mod support</span>
+                    <span class="lm-btn">Open log</span>
+                  </div>
+                  <pre class="lm-status">Game folder: ...\Steam\steamapps\common\STAGE TOUR
+Mod loader: installed
+Plugin DLLs: 1
+Song packs: 0
+Character packs: 0
+Instrument packs: 0
+Venue packs: 0
+Controls file: yes
+Game running: no</pre>
+                </div>
+              </div>
+            </div>
+            <p class="launcher-caption">The Mod Launcher's Play tab. Tabs for Convert track, Mod folders and Controls sit on the left.</p>
+          </div>
+        </div>
+
+        <div class="spec-grid reveal">
+          <div class="spec"><span>OS</span><strong>Windows 10 / 11</strong><small>64-bit</small></div>
+          <div class="spec"><span>GAME</span><strong>Stage Tour</strong><small>Steam version</small></div>
+          <div class="spec"><span>RUNTIME</span><strong>None needed</strong><small>Bundled &amp; self-contained</small></div>
+          <div class="spec"><span>TRACK CONVERTER</span><strong>Built in</strong><small>No extra installs</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="virustotal">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">VirusTotal Check</p>
+          <h2>Scanned by VirusTotal. <span class="accent-text">0 of 61 vendors flagged it.</span></h2>
+          <p>We checked <code>StageTourModLauncher.exe</code> on VirusTotal. The public report shows 0 detections from 61 security vendors. The screenshot below is from that report.</p>
+        </div>
+
+        <div class="trust-grid">
+          <article class="vt-card reveal">
+            <a class="vt-shot" href="https://www.virustotal.com/gui/file/9c94abf7d57b2e665445271b57033537eab75d75798a9c0e83e35131f4b7ff18/detection" target="_blank" rel="noopener noreferrer" aria-label="Open the VirusTotal report for StageTourModLauncher.exe">
+              <img src="assets/virustotal-check.webp" width="1497" height="718" alt="VirusTotal report for StageTourModLauncher.exe showing 0/61 detections and the message 'No security vendors flagged this file as malicious'." loading="lazy">
+            </a>
+            <div class="vt-body">
+              <div class="vt-result">
+                <span class="vt-score" aria-hidden="true">0<small>/61</small></span>
+                <div>
+                  <h3>No security vendors flagged this file as malicious</h3>
+                  <p><code>StageTourModLauncher.exe</code> &middot; 68.64 MB &middot; 64-bit PE</p>
+                </div>
+              </div>
+              <dl class="vt-facts">
+                <div><dt>File</dt><dd><code>StageTourModLauncher.exe</code></dd></div>
+                <div><dt>SHA-256</dt><dd><code class="vt-hash" data-vt-hash>9c94abf7d57b2e665445271b57033537eab75d75798a9c0e83e35131f4b7ff18</code><button class="copy-btn" type="button" data-copy-vt aria-label="Copy the VirusTotal SHA-256 hash">Copy</button></dd></div>
+                <div><dt>Result</dt><dd><strong>0 / 61 undetected</strong></dd></div>
+              </dl>
+              <div class="vt-actions">
+                <a class="btn btn-ghost btn-sm" href="https://www.virustotal.com/gui/file/9c94abf7d57b2e665445271b57033537eab75d75798a9c0e83e35131f4b7ff18/detection" target="_blank" rel="noopener noreferrer">Open the VirusTotal report &rarr;</a>
+              </div>
+              <p class="fineprint">This scan is for <code>StageTourModLauncher.exe</code>, the launcher bundled in the installer. Windows can still show a SmartScreen warning because the installer is new and not code-signed. Use this website or the GitHub source to verify the files.</p>
+            </div>
+          </article>
+
+          <aside class="github-card reveal" id="github">
+            <div class="github-head">
+              <span class="github-mark" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-12 2-12 6"/></svg>
+              </span>
+              <p class="kicker">Source code</p>
+            </div>
+            <h3>Open source on <span class="accent-text">GitHub</span></h3>
+            <p>The Mod Launcher, installer, Mod Kit plugin and website source live in a public GitHub repository. Read the code, follow changes or report an issue.</p>
+            <ul class="github-points" role="list">
+              <li>C# source for the Mod Launcher, installer and Mod Kit plugin</li>
+              <li>Website source and local preview server</li>
+              <li>Track converter scripts and build notes</li>
+            </ul>
+            <a class="btn btn-primary github-btn" href="https://github.com/thegamer14/StageTourDefinitiveEdition" target="_blank" rel="noopener noreferrer">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-12 2-12 6"/></svg>
+              View the repository &rarr;
+            </a>
+            <p class="fineprint">Source only. Game files, music, instrument packs and third-party runtimes are not included in the repository.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="updates">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">Release notes</p>
+          <h2>What's <span class="accent-text">new.</span></h2>
+          <p>Changes to the installer, launcher, converter and plugin. The latest release is on top.</p>
+        </div>
+
+        <div class="updates-list">
+          <article class="update-card latest reveal">
+            <div class="update-meta">
+              <span class="update-version">v1.8</span>
+              <span class="update-date">December 16, 2026</span>
+              <span class="update-tag">LATEST</span>
+            </div>
+            <div class="update-body">
+              <h3>Converted song audio fix</h3>
+              <ul class="update-list">
+                <li>Fixed converted charts that had no sections. The game could stop the song and return to the menu at the first vocal phrase because the vocal logic expected at least one section.</li>
+                <li>Rock Band <code>[prc_...]</code> section markers are now read into chart sections. Charts with no section markers get one default section.</li>
+                <li>Reconvert existing converted tracks with the new converter to update their charts. The fix is in the track converter bundled with this release; the audio files were already valid.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="update-card reveal">
+            <div class="update-meta">
+              <span class="update-version">v1.7</span>
+              <span class="update-date">December 16, 2026</span>
+              <span class="update-tag">LATEST</span>
+            </div>
+            <div class="update-body">
+              <h3>Cover art and error fixes</h3>
+              <ul class="update-list">
+                <li>Rock Band <code>.con</code> album art stored as Xbox or PS3 DXT textures (such as <code>.png_xbox</code>) is now decoded for the track cover instead of using a placeholder.</li>
+                <li>When a conversion fails, the Mod Launcher now shows the converter's <code>error:</code> message in the status line even when other log lines follow it.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="update-card reveal">
+            <div class="update-meta">
+              <span class="update-version">v1.6</span>
+              <span class="update-date">December 16, 2026</span>
+            </div>
+            <div class="update-body">
+              <h3>Encrypted .con audio support</h3>
+              <ul class="update-list">
+                <li>The track converter now decrypts Rock Band <code>.con</code> audio with encrypted MOGG files (types <code>0x0B</code> to <code>0x10</code>) for Rock Band 1, 2 and 3 packages.</li>
+                <li>Rock Band 4 MOGG audio (type <code>0x11</code>) is still not supported and gives a clear error.</li>
+                <li>Stereo MOGG channels are averaged into mono stems to prevent clipping.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="update-card reveal">
+            <div class="update-meta">
+              <span class="update-version">v1.5</span>
+              <span class="update-date">December 16, 2026</span>
+            </div>
+            <div class="update-body">
+              <h3>Rock Band .con support</h3>
+              <ul class="update-list">
+                <li>The track converter added support for Rock Band <code>.con</code> packages (Xbox 360 CON, LIVE and PIRS files). Add the <code>.con</code> file in the <strong>Convert track</strong> tab with the new <strong>CON file...</strong> button or drag it onto the box.</li>
+                <li>It reads the package's <code>songs.dta</code> metadata, chart, album art and MOGG audio, splits the MOGG channels into stems, and converts every song in the package. v1.5 handled unencrypted MOGG audio; v1.6 adds decryption for encrypted types 0x0B to 0x10.</li>
+                <li>Difficulty ratings come from the Rock Band ranks, and the Mod Launcher and bundled converter were updated with the new reader.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="update-card reveal">
+            <div class="update-meta">
+              <span class="update-version">v1.4</span>
+              <span class="update-date">December 16, 2026</span>
+            </div>
+            <div class="update-body">
+              <h3>Update button in the launcher</h3>
+              <ul class="update-list">
+                <li>The Mod Launcher now has a <strong>Check for updates</strong> button. It checks the website for a newer version, downloads the installer, checks its SHA-256 and installs it.</li>
+                <li>The launcher closes and opens again when the update is done. Your mods, key bindings and custom tracks stay in place.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="update-card reveal">
+            <div class="update-meta">
+              <span class="update-version">v1.3</span>
+              <span class="update-date">December 16, 2026</span>
+            </div>
+            <div class="update-body">
+              <h3>Lip sync fix and .chart support</h3>
+              <ul class="update-list">
+                <li>Fixed the lip sync error on converted songs. The plugin now skips the lip sync update when a song has no lip sync data, so the log no longer fills with VenueController errors.</li>
+                <li>The track converter now reads Clone Hero and YARG <code>.chart</code> files directly, as well as MIDI charts. It reads notes, sustains, star power, drum fills, cymbals, keys and lyrics (as unpitched vocal notes).</li>
+                <li>The Mod Launcher and bundled converter are updated with the fix and the new chart reader.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="update-card reveal">
+            <div class="update-meta">
+              <span class="update-version">v1.2</span>
+              <span class="update-date">December 16, 2026</span>
+            </div>
+            <div class="update-body">
+              <h3>Self-contained launcher and no-install converter</h3>
+              <ul class="update-list">
+                <li>The Mod Launcher is now a single self-contained program. It needs no separate .NET install.</li>
+                <li>The track converter is a standalone program with its audio decoder bundled in the installer. You do not need Python, ffmpeg or any other install.</li>
+                <li>The <strong>Convert track</strong> tab keeps all stems in a song folder, puts up to 29 tracks in one package, replaces a track by Name and Artist, removes tracks, and imports tracks from older packages.</li>
+                <li>Setup finds your Stage Tour folder and keeps your mods, key bindings and custom tracks.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="update-card reveal">
+            <div class="update-meta">
+              <span class="update-version">v1.1</span>
+              <span class="update-date">Earlier release</span>
+            </div>
+            <div class="update-body">
+              <h3>First public mod pack</h3>
+              <ul class="update-list">
+                <li>One-click installer with the BepInEx 6 mod loader, the Mod Kit plugin and the Mod Launcher.</li>
+                <li>Custom track conversion, key binding controls and a vanilla play mode.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section download-section" id="download">
+      <div class="container">
+        <div class="download-card reveal">
+          <div class="download-glow" aria-hidden="true"></div>
+          <div class="download-copy">
+            <p class="kicker">Ready when you are</p>
+            <h2>Get Stage Tour <span class="accent-text">Definitive Edition</span></h2>
+            <p>Install once, then launch from the Mod Launcher or the desktop shortcut. Use <strong>Check for updates</strong> in the launcher to get new versions. Your existing songs, packs and controls stay where they are.</p>
+            <ul class="check-list" role="list">
+              <li><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>One-click Windows installer</li>
+              <li><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>Auto-detects your Stage Tour folder</li>
+              <li><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>No .NET or Python install needed</li>
+              <li><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>No downloads during install</li>
+              <li><svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>No songs bundled &mdash; add your own tracks</li>
+            </ul>
+          </div>
+          <div class="download-box">
+            <div class="dl-meta"><span>VERSION</span><strong data-version>1.8</strong></div>
+            <div class="dl-meta"><span>FILE SIZE</span><strong data-size>169.6 MB</strong></div>
+            <div class="dl-meta"><span>PLATFORM</span><strong>Windows 10 / 11 x64</strong></div>
+            <a class="btn btn-primary btn-download" href="/download" download data-download>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16"/></svg>
+              <span>Download Setup.exe</span>
+            </a>
+            <div class="checksum">
+              <span class="checksum-label">SHA-256</span>
+              <code data-sha>52ff169e7431a0017ae49a7807336b7524cf6e45c800082f243fdd634500a003</code>
+              <button class="copy-btn" type="button" data-copy aria-label="Copy SHA-256 checksum">Copy</button>
+            </div>
+            <p class="fineprint">Includes the mod tools and launcher; no songs are bundled. Fan-made mod. Not affiliated with RedOctane Games or Steam. Use mods offline only. <a href="/disclaimer">Read the full disclaimer</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="faq">
+      <div class="container faq-wrap">
+        <div class="section-head left reveal">
+          <p class="kicker">Questions</p>
+          <h2>Good to <span class="accent-text">know.</span></h2>
+          <p>Short answers about installing, keeping your files safe and adding custom tracks.</p>
+        </div>
+
+        <div class="faq-list reveal">
+          <details open>
+            <summary>Does the installer find my game on its own?</summary>
+            <p>Yes. Setup checks the Steam registry entries and your Steam library folders for <code>StageTour.exe</code>. If it cannot find the game, click <strong>Browse</strong> and pick the folder that holds <code>StageTour.exe</code>.</p>
+          </details>
+          <details>
+            <summary>Do I need .NET, Python or anything else to use the mod?</summary>
+            <p>No. Setup, the Mod Launcher, the plugin and the <strong>Convert track</strong> tool need no extra runtime. The installer carries its own launcher, converter, audio decoder and templates, so you do not need .NET, Python or ffmpeg.</p>
+          </details>
+          <details>
+            <summary>What happens to my existing mods, custom tracks and key bindings?</summary>
+            <p>They stay. Setup overwrites only its own launcher, plugin and tool files. It does not ship or replace <code>Mods\controls\bindings.json</code>, <code>Mods\native_pac.txt</code> or <code>Mods\songs_custom.pac</code>.</p>
+          </details>
+          <details>
+            <summary>Will it change my game files?</summary>
+            <p>No. It adds files to the game folder. <code>StageTour_Data\StreamingAssets\songs.pac</code> is never modified. The track converter is not a tool for <code>songs.pac</code>; it builds a separate <code>Mods\songs_custom.pac</code>. <a href="/disclaimer">Read the full disclaimer</a>. Use <strong>Play without mods</strong> in the launcher to start the vanilla game whenever you want.</p>
+          </details>
+          <details>
+            <summary>How do I update the mod pack?</summary>
+            <p>Open the Mod Launcher and click <strong>Check for updates</strong>. It checks the website for a newer version, downloads the installer, checks its SHA-256 and installs it. The launcher closes and opens again when the update is done. Your mods, key bindings and custom tracks stay in place.</p>
+          </details>
+          <details>
+            <summary>How do I add a custom song?</summary>
+            <p>Open the <strong>Convert track</strong> tab, choose a Clone Hero or YARG song folder (MIDI or <code>.chart</code> chart plus song audio) or a Rock Band <code>.con</code> package, then click <strong>Convert track</strong>. The converter writes <code>Mods\songs_custom.pac</code> and selects it in <code>Mods\native_pac.txt</code>. For a folder it keeps every audio stem the folder has: song background, guitar, rhythm, bass, drums, vocals, keys, crowd and count-in. For a <code>.con</code> package it reads <code>songs.dta</code>, the chart, album art (including Xbox/PS3 DXT textures) and MOGG audio (encrypted MOGG types 0x0B to 0x10 are decrypted; Rock Band 4 type 0x11 is not supported), splits the MOGG channels into stems, and converts every song in the package. Each conversion adds a track to the list, up to 29 tracks in one package; convert the same Name and Artist again to update that track. Use <strong>Import package</strong> to add tracks from older package files, and <strong>Remove selected</strong> to delete a track. Import copies a track's audio as it is; convert the song folder again to replace it.</p>
+          </details>
+          <details>
+            <summary>How do custom key bindings stick?</summary>
+            <p>Save your keys in the <strong>Controls</strong> tab. The Mod Kit plugin reads <code>bindings.json</code> and writes your keys to every live input set while the game runs, including when the game reloads its bindings, so the keys keep working all session.</p>
+          </details>
+          <details>
+            <summary>Windows showed a warning when I opened Setup. Is that normal?</summary>
+            <p>Possibly. The installer is new and not code-signed, so Windows SmartScreen can ask for confirmation. Click <strong>More info</strong>, then <strong>Run anyway</strong>. You can also check the <a href="#virustotal">VirusTotal report</a> for the bundled launcher and compare the source on <a href="https://github.com/thegamer14/StageTourDefinitiveEdition" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+          </details>
+          <details>
+            <summary>Can I play online with mods?</summary>
+            <p>No. Use mods offline only. Online sessions and leaderboards use RedOctane accounts.</p>
+          </details>
+          <details>
+            <summary>How do I remove the mod?</summary>
+            <p>Use <strong>Play without mods</strong> to start the vanilla game, or delete <code>StageTourModLauncher.exe</code>, <code>BepInEx</code>, <code>ModKit</code>, <code>Mods</code>, <code>dotnet</code>, <code>winhttp.dll</code>, <code>doorstop_config.ini</code> and <code>.doorstop_version</code> from the game folder. The game's own files stay.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="footer-logo" href="#top" aria-label="Stage Tour Definitive Edition — back to top">
+          <img src="assets/logo.webp" width="720" height="704" alt="Stage Tour Definitive Edition">
+        </a>
+        <p>The all-in-one mod pack for Stage Tour on Windows. Fan-made. Not affiliated with RedOctane Games or Steam.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#inside">What's inside</a>
+        <a href="#virustotal">VirusTotal Check</a>
+        <a href="#updates">Updates</a>
+        <a href="#faq">FAQ</a>
+        <a href="/download" download>Download</a>
+        <a href="/disclaimer">Disclaimer</a>
+        <a href="https://github.com/thegamer14/StageTourDefinitiveEdition" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; <span data-year>2026</span> Stage Tour Definitive Edition</span>
+      <span>Version <span data-version>1.8</span> &middot; Built for Stage Tour on Steam</span>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

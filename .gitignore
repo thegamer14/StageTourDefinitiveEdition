@@ -1,0 +1,55 @@
+# Game installation files and runtime
+/StageTour.exe
+/GameAssembly.dll
+/UnityPlayer.dll
+/baselib.dll
+/UnityCrashHandler64.exe
+/crashpad_handler.exe
+/crashpad_wer.dll
+/winhttp.dll
+/doorstop_config.ini
+/.doorstop_version
+/StageTour_Data/
+/D3D12/
+/BepInEx/
+/dotnet/
+/Mods/
+/*.log
+/important.txt
+/run_test.sh
+/changelog.txt
+
+# Build output and local caches
+**/bin/
+**/obj/
+**/__pycache__/
+Installer/build/
+Installer/dist/
+Installer/bepinex.zip
+ModKit/PacExtract.zip
+
+# Bundled converter binaries and extracted game data
+ModKit/tools/StageTourConverter.exe
+ModKit/tools/bin/
+ModKit/tools/converter_data/
+ModKit/tools/vgmstream/
+*.exe
+*.dll
+*.zip
+*.pac
+*.7z
+*.rar
+*.wav
+*.mp3
+*.ogg
+*.fsb
+*.mogg
+
+# Website deployment state and local files
+Website/.site-id
+Website/.upload-token
+Website/.dev.vars
+Website/.wrangler/
+.cloud-attachments/
+.freebuff/
+*.log
