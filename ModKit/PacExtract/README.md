@@ -10,7 +10,13 @@ byte.
 
 ## Build
 
+`keys.bin` is generated from your own game copy and is not stored in this
+repository. It needs `StageTour_Data/StreamingAssets/songs.pac`,
+`Mods/dump/idhashes.txt` and `Mods/dump/assets/<song>.png` from your game
+folder. Build the table first, then build the app:
+
 ```
+python ModKit/tools/make_pac_keys.py
 cd ModKit/PacExtract
 dotnet build -c Release
 ```

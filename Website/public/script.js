@@ -64,22 +64,22 @@
     })
     .catch(() => { /* Keep the built-in fallback text. */ });
 
-  // Copy checksum.
-  const copyButton = $('[data-copy]');
-  if (copyButton) {
-    copyButton.addEventListener('click', async () => {
-      const sha = ($('[data-sha]') && $('[data-sha]').textContent.trim()) || '';
-      if (!sha) return;
+  // Copy a hash or checksum shown on the page.
+  const bindCopy = (button, valueEl) => {
+    if (!button) return;
+    button.addEventListener('click', async () => {
+      const value = (valueEl && valueEl.textContent.trim()) || '';
+      if (!value) return;
       let copied = false;
       try {
         if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(sha);
+          await navigator.clipboard.writeText(value);
           copied = true;
         }
       } catch (_) { copied = false; }
       if (!copied) {
         const area = document.createElement('textarea');
-        area.value = sha;
+        area.value = value;
         area.setAttribute('readonly', '');
         area.style.position = 'fixed';
         area.style.opacity = '0';
@@ -88,65 +88,22 @@
         try { copied = document.execCommand('copy'); } catch (_) { copied = false; }
         area.remove();
       }
-      copyButton.textContent = copied ? 'Copied' : 'Select';
-      copyButton.classList.toggle('copied', copied);
-      if (!copied) {
-        const code = $('[data-sha]');
-        if (code) {
-          const range = document.createRange();
-          range.selectNodeContents(code);
-          const selection = window.getSelection();
-          if (selection) { selection.removeAllRanges(); selection.addRange(range); }
-        }
+      button.textContent = copied ? 'Copied' : 'Select';
+      button.classList.toggle('copied', copied);
+      if (!copied && valueEl) {
+        const range = document.createRange();
+        range.selectNodeContents(valueEl);
+        const selection = window.getSelection();
+        if (selection) { selection.removeAllRanges(); selection.addRange(range); }
       }
       window.setTimeout(() => {
-        copyButton.textContent = 'Copy';
-        copyButton.classList.remove('copied');
+        button.textContent = 'Copy';
+        button.classList.remove('copied');
       }, 1800);
     });
-  }
-
-  // Copy the VirusTotal SHA-256 hash.
-  const vtCopy = $('[data-copy-vt]');
-  if (vtCopy) {
-    vtCopy.addEventListener('click', async () => {
-      const hash = ($('[data-vt-hash]') && $('[data-vt-hash]').textContent.trim()) || '';
-      if (!hash) return;
-      let copied = false;
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(hash);
-          copied = true;
-        }
-      } catch (_) { copied = false; }
-      if (!copied) {
-        const area = document.createElement('textarea');
-        area.value = hash;
-        area.setAttribute('readonly', '');
-        area.style.position = 'fixed';
-        area.style.opacity = '0';
-        document.body.appendChild(area);
-        area.select();
-        try { copied = document.execCommand('copy'); } catch (_) { copied = false; }
-        area.remove();
-      }
-      vtCopy.textContent = copied ? 'Copied' : 'Select';
-      vtCopy.classList.toggle('copied', copied);
-      if (!copied) {
-        const code = $('[data-vt-hash]');
-        if (code) {
-          const range = document.createRange();
-          range.selectNodeContents(code);
-          const selection = window.getSelection();
-          if (selection) { selection.removeAllRanges(); selection.addRange(range); }
-        }
-      }
-      window.setTimeout(() => {
-        vtCopy.textContent = 'Copy';
-        vtCopy.classList.remove('copied');
-      }, 1800);
-    });
-  }
+  };
+  bindCopy($('[data-copy]'), $('[data-sha]'));
+  bindCopy($('[data-copy-vt]'), $('[data-vt-hash]'));
 
   // Reveal on scroll. Content stays visible when motion is reduced or JS fails.
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

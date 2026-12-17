@@ -136,14 +136,6 @@ namespace StageTourModKit
                 UnityEngine.Object.DontDestroyOnLoad(host);
                 host.hideFlags = HideFlags.HideAndDontSave;
                 host.AddComponent<SynysterInstrumentHost>();
-                if (File.Exists(Path.Combine(RootPath, "Mods", "diag_on.txt")))
-                {
-                    ClassInjector.RegisterTypeInIl2Cpp<InstrumentDiag>();
-                    var dg = new GameObject("StageTourInstrumentDiag");
-                    UnityEngine.Object.DontDestroyOnLoad(dg);
-                    dg.hideFlags = HideFlags.HideAndDontSave;
-                    dg.AddComponent<InstrumentDiag>();
-                }
                 LoadPacks();
                 PatchInstrumentMenus();
                 Log.LogInfo("instrument port installed");
