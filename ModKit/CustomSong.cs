@@ -32,20 +32,12 @@ using UnityEngine;
 
 namespace StageTourModKit
 {
-    /// <summary>
-    /// Data for the custom song. The Search replaces the unused tutorial row
-    /// that has no notes. Its node reads the appended chart and custom bank
-    /// through the hooks in PlainPac.
-    /// </summary>
     public static class CustomSongData
     {
         public const string Id = PlainPac.HostId;
         public const string HostId = PlainPac.HostId;
         public static readonly string DumpDir = Path.Combine(Paths.GameRootPath, "Mods", "dump");
         public static string StsgPath = Path.Combine(DumpDir, "search_game.stsg");
-        // The host row owns (2970705920, 1321904). The native audio loader
-        // accepts only the song's own pair, so the bank fits that exact slot
-        // and the fresh hook serves this file at that position.
         public const long AudioPosition = 2970705920L;
         public static readonly string BankPath = Path.Combine(DumpDir, "nf_bank_host.fsb");
         public static int BankLength => File.Exists(BankPath) ? (int)new FileInfo(BankPath).Length : 0;
@@ -63,7 +55,6 @@ namespace StageTourModKit
         public static bool IsLoaded => _loaded;
         public static volatile bool Ready;
 
-        /// <summary>Decodes the indexed PNG into a texture for the menu cover.</summary>
         public static void StartCover()
         {
             if (CoverStarted) return;
@@ -73,8 +64,6 @@ namespace StageTourModKit
                 if (!File.Exists(CoverPath)) return;
                 var rgba = DecodePng(File.ReadAllBytes(CoverPath), out var width, out var height);
                 var colors = new Il2CppStructArray<Color32>(width * height);
-                // PNG rows go from top to bottom. SetPixels32 expects the first
-                // row at the bottom, so copy the rows in reverse order.
                 for (var y = 0; y < height; y++)
                 {
                     var source = y * width;
@@ -237,7 +226,6 @@ namespace StageTourModKit
         private static bool _failed;
         private static IntPtr _chartBuffer;
 
-        /// <summary>Loads the files and prepares the chart buffer. No native chart yet.</summary>
         public static unsafe bool EnsureMetadata()
         {
             if (_loaded) return true;
@@ -266,8 +254,6 @@ namespace StageTourModKit
                 System.Runtime.InteropServices.Marshal.Copy(chart, 0, _chartBuffer, chart.Length);
                 ChartSpan = new NativeSpan<byte> { Ptr = (byte*)_chartBuffer, Length = chart.Length };
                 ChartHash = Hash(Stsg);
-                // LoadAudioFile ignores the bank hash (tested), so keep a fixed
-                // value only for code that still reads the field.
                 BankHash = Convert.FromHexString("73E016154D895D96ACA2D12FA9E72C5F");
 
                 _loaded = true;
@@ -285,7 +271,6 @@ namespace StageTourModKit
 
         private static bool _entryCreated;
 
-        /// <summary>Adds the new song entry to the cache, the list and the node table.</summary>
         public static bool EnsureEntry()
         {
             if (_entryCreated) return true;
@@ -311,8 +296,6 @@ namespace StageTourModKit
                 catch { }
                 if (template != null)
                 {
-                    // The Search chart has all four instruments. Use the
-                    // normal song data so Quickplay offers them.
                     try { entry._difficulties = template._difficulties; }
                     catch (Exception ex) { _logger.LogWarning("difficulty copy failed: " + ex.Message); }
                     try { entry._settings = template._settings; }
@@ -333,7 +316,6 @@ namespace StageTourModKit
         }
 
 
-        /// <summary>Adds the custom song to a song container and its title section.</summary>
         public static void AddToContainer(SongContainer container)
         {
             try
@@ -388,20 +370,16 @@ namespace StageTourModKit
                     }
                 }
 
-                // Add the row to every sort list, so it stays visible in each sort.
                 AddToSections(container._artistSections, "NF", entry, StripThe);
                 AddToSections(container._albumSections, "The Search", entry, StripThe);
                 AddToSections(container._genreSections, "Hip-Hop", entry, StripThe);
                 AddToSections(container._yearSections, "2010s", entry, StripThe);
                 AddToLengthSection(container._lengthSections, entry);
-                // The Search now has its full chart.  Offer each instrument
-                // that the chart has: guitar, bass, drums and vocals.
                 AddToTemplateSections(container._fiveFretGuitarSections, entry);
                 AddToTemplateSections(container._fiveFretRhythmSections, entry);
                 AddToTemplateSections(container._drumsSections, entry);
                 AddToTemplateSections(container._vocalsSections, entry);
 
-                // The menu walks the current sections by index. Rebuild them.
                 if (container._titleSections != null)
                     container._currentSections = container._titleSections;
                 ResetIndex(container, SongAttribute.Artist);
@@ -454,7 +432,6 @@ namespace StageTourModKit
             section._songs = bigger;
         }
 
-        /// <summary>Adds the entry to a named section list, in sorted position.</summary>
         private static void AddToSections(Il2CppSystem.Collections.Generic.List<SongSection> sections,
             string name, SongEntry entry, Func<string, string> sort)
         {
@@ -493,7 +470,6 @@ namespace StageTourModKit
             catch (Exception ex) { _logger.LogWarning("add section " + name + " failed: " + ex.Message); }
         }
 
-        /// <summary>Adds the entry to the same instrument bucket as a normal visible song.</summary>
         private static void AddToTemplateSections(Il2CppSystem.Collections.Generic.List<SongSection> sections,
             SongEntry entry)
         {
@@ -553,7 +529,6 @@ namespace StageTourModKit
             return minutes * 60 + seconds;
         }
 
-        /// <summary>Adds every song that is missing from the list, so none stays hidden.</summary>
         private static void ShowAllSongs(SongContainer cache)
         {
             try
@@ -612,10 +587,6 @@ namespace StageTourModKit
 
         private static SongEntry _filtersJoinedEntry;
 
-        /// <summary>
-        /// Puts the new song into the same filter groups as a normal visible song.
-        /// The library hides every entry that does not pass these filters.
-        /// </summary>
         public static void JoinFilters(SongEntry entry, Il2CppSystem.Collections.Generic.Dictionary<string, SongEntry> songs)
         {
             if (entry == null) return;
@@ -648,7 +619,6 @@ namespace StageTourModKit
                 entry.IsEnabled = true;
                 try { entry.Rating = template.Rating; } catch { }
 
-                // Own artist and year filters, so the row is grouped as NF and 2019.
                 var container = GlobalVariables.Songs?.Cache;
                 var nf = FindOrAddFilter(container == null ? null : container.ArtistFilters, "NF", entry);
                 if (nf != null) entry.ArtistFilter = nf;
@@ -674,7 +644,6 @@ namespace StageTourModKit
                 JoinFilter(entry.VocalsFilter, entry, "vocals");
                                 JoinFilter(entry.HarmonyFilter, entry, "harmony");
 
-                // Genres own their own filter list. Use the same filters as a visible song.
                 try
                 {
                     var mine = entry.GenreFilters;
@@ -721,7 +690,6 @@ namespace StageTourModKit
             catch (Exception ex) { _logger.LogWarning("filter menu refresh failed: " + ex.Message); }
         }
 
-        /// <summary>Finds a filter by name or adds a new one to the group.</summary>
         private static Filter FindOrAddFilter(FilterGroup group, string name, SongEntry entry)
         {
             if (group == null) return null;
@@ -767,7 +735,6 @@ namespace StageTourModKit
 
         public static Texture2D CoverTexture;
 
-        /// <summary>Returns the decoded cover texture, or null while loading.</summary>
         public static Texture2D GetCoverTexture()
         {
             if (CoverTexture == null) StartCover();
@@ -775,7 +742,6 @@ namespace StageTourModKit
         }
 
 
-        /// <summary>Changes the vanilla entry metadata before the menu sorts it.</summary>
         public static bool ApplyMetadata(SongEntry entry)
         {
             if (entry == null || entry.Id != Id) return false;
@@ -818,8 +784,6 @@ namespace StageTourModKit
                 entry.IsEnabled = true;
                 entry.Song.SongLength = 205998;
 
-                // The filter lists decide which rows the library shows. Join the
-                // normal filters of a visible song so the new song passes them.
                 JoinFilters(entry, GlobalVariables.Songs?.Cache?.SongsByID);
 
                 try { _logger.LogInfo("custom song filter state: " + entry.SatisfiesFilters()); }
@@ -844,7 +808,6 @@ namespace StageTourModKit
 
         private static readonly List<IntPtr> TestBuffers = new List<IntPtr>();
 
-        /// <summary>Parses any STSG file with the game's own chart loader.</summary>
         public static unsafe Chart ParseChartFile(string path)
         {
             var bytes = File.ReadAllBytes(path);
@@ -862,10 +825,6 @@ namespace StageTourModKit
 
     }
 
-    /// <summary>
-    /// Makes the native song node return our chart data and lets the audio stream
-    /// read our FSB5 bank instead of the encrypted vanilla bank.
-    /// </summary>
     public static class CustomSongPatches
     {
         private static readonly ManualLogSource Log = BepInEx.Logging.Logger.CreateLogSource("custom");
@@ -1078,10 +1037,6 @@ namespace StageTourModKit
 
 
 
-        /// <summary>
-        /// Points the host song node at the plain chart and bank appended to
-        /// the package. The table and the manifest stay vanilla.
-        /// </summary>
         public static bool PatchNode()
         {
             try
@@ -1111,13 +1066,9 @@ namespace StageTourModKit
                 WriteHash(node._chart.Hash, CustomSongData.ChartHash ??= CustomSongData.Hash(CustomSongData.Stsg));
                 WriteHash(node._audio.Hash, CustomSongData.BankHash);
 
-                // The node caches the album art. Keep the decoded NF cover there,
-                // so the menu cannot fall back to the Stage Tour default after
-                // the chart art hash changes.
                 try
                 {
                     var cover = CustomSongData.GetCoverTexture();
-                    // Always use our cover. The native default can already be set.
                     if (cover != null && node._AlbumArt_k__BackingField != cover)
                         node._AlbumArt_k__BackingField = cover;
                 }
@@ -1246,10 +1197,6 @@ namespace StageTourModKit
             catch (Exception ex) { Log.LogWarning("LoadSongs add failed: " + ex.Message); }
         }
 
-        /// <summary>
-        /// The menu item reads a per-id table that only has vanilla songs. Fill the
-        /// item directly for our id, so the item does not throw on every draw.
-        /// </summary>
         private static bool SongListItemInitializePrefix(SongListItem __instance, MusicLibrary musicLibrary,
             SongEntry entry)
         {
@@ -1324,7 +1271,6 @@ namespace StageTourModKit
             catch (Exception ex) { Log.LogWarning("cover on select failed: " + ex.Message); }
         }
 
-        /// <summary>Puts our texture on the visible AlbumCover object.</summary>
         public static void ApplyCover(Texture2D texture)
         {
             if (texture == null) return;

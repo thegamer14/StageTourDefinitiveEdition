@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build Mods/songs_plain.pac: a copy of songs.pac with The Search's plain
 chart appended at the end.  The runtime bank is the host bank, nf_bank_host.fsb.
 
@@ -49,7 +48,6 @@ def main():
     if chart[:4] != b'STSG':
         raise SystemExit('bad chart file')
 
-    # The album art sits between byte 56 and the chart block.
     art_off = struct.unpack_from('<Q', chart, 24)[0]
     art = chart[56:art_off]
     if art[:8] != b'\x89PNG\r\n\x1a\n':
@@ -64,8 +62,6 @@ def main():
         print('copying', PAC, 'to', OUT)
         shutil.copyfile(PAC, OUT)
     with open(PAC, 'rb') as src, open(OUT, 'r+b') as f:
-        # Keep the vanilla header, manifest and song table. The game rejects
-        # a changed host row or a plain manifest and hides every song.
         src.seek(8); f.seek(8); f.write(src.read(32))
         src.seek(40); f.seek(40); f.write(src.read(4))
         src.seek(44); f.seek(44); f.write(src.read(663776))

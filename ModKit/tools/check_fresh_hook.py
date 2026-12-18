@@ -94,7 +94,6 @@ b(0x45, 0x31, 0xDB)
 b(0xE9); jmp_ret2 = len(code); code.extend(b'\0\0\0\0')
 
 normal = len(code)
-# stand-in for the saved prologue and jmp target
 code.extend(b'\x90' * 21)
 mov10(BODY)
 b(0x41, 0xFF, 0xE2)

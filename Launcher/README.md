@@ -90,12 +90,21 @@ their `manifest.json` and `src` folder stay.
 
 The tab runs the bundled converter `ModKit\tools\StageTourConverter.exe`.
 
+## Character packs
+
+Character packs in `Mods\Characters` are loaded by the Mod Kit plugin and shown
+in Collection > CHARACTERS. The launcher does not convert characters yet; use
+`ModKit\tools\convert_character.py` to build packs from Guitar Hero World Tour
+Definitive Edition character mods, or `ModKit\tools\import_character.py` to
+import and auto-rig a skinned or static model (glTF/GLB/OBJ) (see
+`ModKit\tools\README.md`).
+
 ## Mod folders
 
 | Folder | Holds |
 |---|---|
 | `Mods\Songs` | song packs |
-| `Mods\Characters` | bandmate packs |
+| `Mods\Characters` | character packs |
 | `Mods\Instruments` | instrument packs |
 | `Mods\Venues` | stage packs |
 | `Mods\controls` | `bindings.json` and the game's input dump |

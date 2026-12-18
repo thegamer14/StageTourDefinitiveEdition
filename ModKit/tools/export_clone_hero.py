@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build clean Clone Hero / YARG folders from the decrypted STSG charts and stems.
 
 Each folder gets notes.mid, song.ini, album.png, both icon images, the full
@@ -55,9 +54,6 @@ TPB = 480
 BASES = [60, 72, 84, 96]
 FIVE_BITS = [2, 4, 8, 16, 32]
 DIFFS = ['Easy', 'Medium', 'Hard', 'Expert']
-# Clone Hero / YARG Pro Drums: yellow, blue and green notes are cymbals
-# unless a tom marker covers them.  Red is always the snare.
-# (DrumLaneMask bit, lane offset from the difficulty base, tom marker)
 DRUM_MAP = [
     (1, 0, None), (2, 1, None),
     (4, 2, 110), (32, 2, None),
@@ -67,7 +63,7 @@ DRUM_MAP = [
 STAR_POWER_NOTE = 116
 PHRASE_NOTE = 105
 FILL_LANES = (120, 121, 122, 123, 124)
-SIXTY_FOURTH = TPB // 16  # 1/64 note = 30 ticks at 480 TPB
+SIXTY_FOURTH = TPB // 16
 STEM_NAMES = ['guitar', 'bass', 'drums', 'vocals']
 SEARCH_SOURCE_INI = os.path.join(ROOT, 'Mods', 'dump', 'nf_thesearch_source.ini')
 
@@ -234,8 +230,6 @@ def vocal_events(tempo, track, limit_us=None):
         last_end[number] = off
         rows.append([on, off, number, text])
     rows.sort(key=lambda row: (row[0], row[1]))
-    # Leave a 1/64 note between touching notes.  Very short notes become one
-    # tick long so they keep a gap and stay valid MIDI notes.
     for index in range(len(rows) - 1):
         on, off, number, text = rows[index]
         next_on = rows[index + 1][0]
@@ -280,8 +274,6 @@ def drum_events(tempo, difficulties, channel, limit_us=None):
             for number in lanes:
                 events.add((on, 1, bytes([0x90 | channel, number, 100])))
                 events.add((off, 0, bytes([0x80 | channel, number, 0])))
-    # A tom marker applies to every difficulty at its tick.  Write one
-    # zero-length marker for each color that any difficulty uses as a pad.
     for on, number in markers:
         events.add((on, 1, bytes([0x90 | channel, number, 100])))
         events.add((on, 2, bytes([0x80 | channel, number, 0])))
@@ -625,7 +617,6 @@ def build_song(song_id, chart_path):
                        fill_events(tempo, drums[2], 9, limit_us, drum_ticks) |
                        sp_events(tempo, drum_sp, 9, limit_us)))
     elif pads is not None:
-        # The four-lane pad tutorials have no five-fret prefix; they are drums.
         tracks.append(('PART DRUMS',
                        note_events(tempo, pads[0], 9, five_map, limit_us) |
                        sp_events(tempo, picks(five), 9, limit_us)))
@@ -634,7 +625,6 @@ def build_song(song_id, chart_path):
     if vocal is not None:
         tracks.append(('PART VOCALS', vocal_events(tempo, vocal, limit_us)))
     if not tracks:
-        # A few tutorials have no note data at all; keep their audio playable.
         tracks.append(('PART GUITAR', set()))
     write_midi(os.path.join(folder, 'notes.mid'), tempo, tracks)
 
@@ -699,7 +689,6 @@ def build_song(song_id, chart_path):
                 raise RuntimeError('ffmpeg failed for %s %s: %s' % (song_id, stem, err))
         made.append(stem)
     if 'song' not in made:
-        # Tutorials have no full mix; make one from the stems that do exist.
         sources = [os.path.join(STEMS, song_id, stem + '.wav') for stem in STEM_NAMES
                    if os.path.exists(os.path.join(STEMS, song_id, stem + '.wav'))
                    and os.path.getsize(os.path.join(STEMS, song_id, stem + '.wav')) > 1000]

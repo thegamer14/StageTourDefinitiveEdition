@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Convert Clone Hero / YARG song folders and Rock Band .con packages.
 
 The converter reads a chart (notes.chart, notes.mid or song.mid), optional

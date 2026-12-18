@@ -14,10 +14,6 @@ using UnityEngine.UI;
 
 namespace StageTourModKit
 {
-    /// <summary>
-    /// Read-only check for the album art. It logs what the library holds and
-    /// what object draws the large card. It never sets a texture.
-    /// </summary>
     public static class CoverAudit
     {
         internal static readonly ManualLogSource Log =
@@ -302,7 +298,6 @@ namespace StageTourModKit
         private static string Hex(byte[] data) => data == null ? "null" : Convert.ToHexString(data);
     }
 
-    /// <summary>Runs the read-only cover check every two seconds.</summary>
     public class CoverAuditBehaviour : MonoBehaviour
     {
         public CoverAuditBehaviour(IntPtr ptr) : base(ptr) { }

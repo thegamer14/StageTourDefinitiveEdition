@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build The Search game chart from the supplied source chart.
 
 The source is the original Clone Hero / Rock Band MIDI, not the exported

@@ -35,12 +35,6 @@ namespace StageTourModKit
         DrumSet
     }
 
-    /// <summary>
-    /// Loads the instrument packs under Mods/Instruments and adds them to the
-    /// Stage Tour cosmetic list. Each pack has a manifest.json, a model.bin and
-    /// PNG textures. When one of our cosmetics is shown, its custom model
-    /// replaces the vanilla prefab visual.
-    /// </summary>
     public static class InstrumentPort
     {
         internal static readonly ManualLogSource Log =
@@ -87,10 +81,6 @@ namespace StageTourModKit
             { InstrumentKind.DrumSet, new[] { "DrumSet.Default", "Default" } },
         };
 
-        // Snare drum center (x, top y, z) in model.bin space for each drum pack.
-        // The drummer's resting stick targets sit on the snare, so the kit is
-        // placed to put its snare under those targets instead of centering the
-        // whole bounding box (which includes cymbal stands behind the kit).
         private static readonly Dictionary<string, Vector3> DrumSnareAnchors =
             new Dictionary<string, Vector3>(StringComparer.OrdinalIgnoreCase)
             {
@@ -158,7 +148,6 @@ namespace StageTourModKit
                 { "DrumSet.WTDE_GHWT.SingleKick", new Vector3(-0.2057f, 0.0569f, 0.0234f) },
             };
 
-        // Vanilla snare drum center and top height in kit group local space.
         private static readonly Vector3 DrumSnareTarget = new Vector3(-0.225f, 0.72f, 0.37f);
         private const float DrumSnareFallbackX = -0.15f;
         private const float DrumSnareFallbackTop = 0.52f;
@@ -198,9 +187,6 @@ namespace StageTourModKit
             try
             {
                 RootPath = Paths.GameRootPath;
-                // Do not Harmony-patch InstantiatePrefabCosmetic: its
-                // CancellationToken parameter makes Harmony box a null value
-                // and crash in il2cpp_value_box during gameplay load.
                 ClassInjector.RegisterTypeInIl2Cpp<SynysterInstrumentHost>();
                 var host = new GameObject("StageTourInstrumentPort");
                 UnityEngine.Object.DontDestroyOnLoad(host);
@@ -225,7 +211,6 @@ namespace StageTourModKit
             return sb.Length == 0 ? "X" : sb.ToString();
         }
 
-        /// <summary>Reads every Mods/Instruments/&lt;folder&gt;/manifest.json.</summary>
         private static void LoadPacks()
         {
             Packs.Clear();
@@ -275,10 +260,6 @@ namespace StageTourModKit
                             DisplayName = Str("DisplayName") ?? name,
                             Description = Str("Description") ?? "",
                         };
-                        // One variant group per mod pack: the Quickplay Appearance
-                        // menu lists variant groups, so shared groups (for example
-                        // "Band Hero") hide instrument names. A private group makes
-                        // each mod instrument its own sorted row with its own name.
                         pack.GroupId = pack.Id;
                         pack.GroupDisplay = pack.DisplayName;
                         pack.GroupAssetName = "Group" + Sanitize(pack.GroupId);
@@ -336,14 +317,12 @@ namespace StageTourModKit
             return pack != null && pack.Kind == kind ? pack : null;
         }
 
-        /// <summary>True when the spawned prefab name is the pack's carrier prefab.</summary>
         internal static bool IsCarrierPrefab(string spawnedName, string carrierName)
         {
             if (string.IsNullOrEmpty(spawnedName) || string.IsNullOrEmpty(carrierName)) return false;
             return spawnedName.StartsWith(carrierName, StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>The instrument kind of the vanilla carrier prefab that was spawned.</summary>
         internal static InstrumentKind? CarrierKindOf(string spawnedName)
         {
             if (string.IsNullOrEmpty(spawnedName)) return null;
@@ -360,7 +339,6 @@ namespace StageTourModKit
             return null;
         }
 
-        /// <summary>The pack the main profile has selected for this kind, or null.</summary>
         internal static Pack MainPackFor(InstrumentKind kind)
         {
             try
@@ -380,7 +358,6 @@ namespace StageTourModKit
             catch { return null; }
         }
 
-        /// <summary>True when the main profile has this pack's cosmetic selected.</summary>
         internal static bool MainProfileUses(Pack pack)
         {
             if (pack == null) return false;
@@ -388,18 +365,11 @@ namespace StageTourModKit
             return main != null && ReferenceEquals(main, pack);
         }
 
-        /// <summary>
-        /// The look id that the owning spawner shows for this persona template,
-        /// including temporary previews (Appearance panel hover) and Band Setup
-        /// member looks. Returns null when no spawner look applies (stage).
-        /// </summary>
         internal static string LookIdOf(Transform templateRoot)
         {
             try
             {
                 if (templateRoot == null) return null;
-                // Collection menu preview: the spawner has no cosmetic field, so
-                // read the item id the collection menu is showing.
                 var ccs = templateRoot.GetComponentInParent<CollectionsCosmeticSpawner>();
                 if (ccs != null)
                 {
@@ -491,7 +461,6 @@ namespace StageTourModKit
             return null;
         }
 
-        /// <summary>True when the transform is one of our model holders or inside one.</summary>
         private static bool IsOurHolder(Transform tr)
         {
             for (var cur = tr; cur != null; cur = cur.parent)
@@ -502,7 +471,6 @@ namespace StageTourModKit
             return false;
         }
 
-        /// <summary>Removes our model holders that belong to another pack.</summary>
         internal static void RemoveOtherMarkers(Transform root, Pack keep)
         {
             if (root == null) return;
@@ -514,9 +482,6 @@ namespace StageTourModKit
                     var n = tr.name;
                     if (!n.StartsWith("Ours", StringComparison.Ordinal) || !n.EndsWith("Model", StringComparison.Ordinal)) continue;
                     if (keep != null && n == keep.Marker) continue;
-                    // Destroy is delayed to the end of the frame. Hide the old
-                    // holder now, so it cannot be picked as the anchor below and
-                    // cannot overlap the new model for one frame.
                     try { tr.gameObject.SetActive(false); } catch { }
                     UnityEngine.Object.Destroy(tr.gameObject);
                 }
@@ -524,7 +489,6 @@ namespace StageTourModKit
             catch { }
         }
 
-        /// <summary>Name of the instrument the owning persona template spawned.</summary>
         internal static string InstrumentNameOf(Transform t)
         {
             try
@@ -547,7 +511,6 @@ namespace StageTourModKit
             catch { return false; }
         }
 
-        /// <summary>Instrument kind of a guitar/bass persona template (stage fallback).</summary>
         internal static InstrumentKind? KindOfTemplate(Transform t)
         {
             try
@@ -561,7 +524,6 @@ namespace StageTourModKit
             return null;
         }
 
-        /// <summary>Swaps the vanilla guitar or bass visual for the custom model.</summary>
         internal static void EnsureInstrumentVisuals(GameObject target, Pack pack, string why)
         {
             if (target == null || pack == null) return;
@@ -583,8 +545,6 @@ namespace StageTourModKit
                 foreach (var mr in root.GetComponentsInChildren<MeshRenderer>(true))
                 {
                     if (mr == null) continue;
-                    // Old holders are destroyed at the end of the frame and are
-                    // still in this list. Never use one of our parts as anchor.
                     if (IsOurHolder(mr.transform)) continue;
                     try
                     {
@@ -616,17 +576,10 @@ namespace StageTourModKit
             var holder = new GameObject(pack.Marker);
             if (anchor != null && anchorMeshData != null)
             {
-                // Follow the vanilla mesh transform, so the game's IK and
-                // animation move the custom model with the instrument.
                 holder.transform.SetParent(anchor, true);
                 float parentScale = 1f;
                 try { parentScale = anchor.lossyScale.x; } catch { }
                 if (Math.Abs(parentScale) < 0.0001f) parentScale = 1f;
-                // The vanilla prefab pivot is not the instrument center: the
-                // mesh bounds are offset along the neck and 100x scaled. Fit the
-                // custom model to the vanilla mesh bounds, so the hands and the
-                // grip pose sit on the same places: same center, same axes,
-                // same length.
                 var mb = anchorMeshData.bounds;
                 Bounds own = ModelBounds(pack);
                 float vanillaLength = mb.size.x * parentScale;
@@ -670,7 +623,6 @@ namespace StageTourModKit
             return bestCount > 0 ? best : null;
         }
 
-        /// <summary>Swaps the vanilla drum kit meshes for the custom model.</summary>
         internal static void EnsureDrumVisuals(Transform templateRoot, Pack pack, string why)
         {
             if (templateRoot == null || pack == null) return;
@@ -686,7 +638,6 @@ namespace StageTourModKit
                 foreach (var mr in kitGroup.GetComponentsInChildren<MeshRenderer>(true))
                 {
                     if (mr == null) continue;
-                    // Keep the drum stool: the custom kit has no seat.
                     if (mr.name.IndexOf("stool", StringComparison.OrdinalIgnoreCase) >= 0) continue;
                     if (!mr.enabled) continue;
                     mr.enabled = false;
@@ -698,7 +649,6 @@ namespace StageTourModKit
                     smr.enabled = false;
                     disabled++;
                 }
-                // Hide the baked vanilla kit shadow mesh too.
                 foreach (var mr in templateRoot.GetComponentsInChildren<MeshRenderer>(true))
                 {
                     if (mr == null || !mr.enabled) continue;
@@ -712,9 +662,6 @@ namespace StageTourModKit
             holder.transform.SetParent(kitGroup, false);
             holder.transform.localRotation = Quaternion.identity;
             Bounds own = ModelBounds(pack);
-            // Put the snare under the drummer's resting stick targets. The
-            // model bounds include cymbal stands behind the kit, so centering
-            // the bounds pushes the snare too far forward.
             Vector3 snare;
             if (!DrumSnareAnchors.TryGetValue(pack.Id, out snare))
                 snare = new Vector3(own.center.x + own.size.x * DrumSnareFallbackX,
@@ -735,7 +682,6 @@ namespace StageTourModKit
                         " holderLocalScale=" + holder.transform.localScale);
         }
 
-        /// <summary>Bounds of the custom model parts in the model.bin space.</summary>
         private static Bounds ModelBounds(Pack pack)
         {
             var bounds = new Bounds();
@@ -765,7 +711,6 @@ namespace StageTourModKit
             }
         }
 
-        /// <summary>Checks all active drummer personas and swaps the kit when ours is shown.</summary>
         internal static void WatchDrumKits()
         {
             var templates = Resources.FindObjectsOfTypeAll(Il2CppType.Of<DrummerPersonaTemplate>());
@@ -779,18 +724,15 @@ namespace StageTourModKit
                 Pack pack;
                 if (!string.IsNullOrEmpty(lookId))
                 {
-                    // Explicit look: only one of our drum set packs may swap.
                     pack = FindPack(lookId, InstrumentKind.DrumSet);
                     if (pack == null) continue;
                 }
                 else
                 {
-                    // Stage performer: follow the main profile drum set choice.
                     pack = MainPackFor(InstrumentKind.DrumSet);
                     if (pack == null) continue;
                 }
                 if (FindDeep(t, pack.Marker) != null) continue;
-                // The kit group is not spawned yet in some menus; try again later.
                 if (FindDrumKitGroup(t) == null) continue;
                 EnsureDrumVisuals(t, pack, "watch");
             }
@@ -985,12 +927,6 @@ namespace StageTourModKit
             return null;
         }
 
-        /// <summary>
-        /// If the save file names our cosmetics, select them on the main
-        /// profile (the game resets ids it did not know at load time).
-        /// Returns false while the main persona is not ready yet, so the host
-        /// can retry on the next tick.
-        /// </summary>
         internal static bool CheckSavedProfile()
         {
             try
@@ -1126,9 +1062,6 @@ namespace StageTourModKit
                     rawParts.Add(rawPart);
                 }
 
-                // A few source models (for example THUG Paul Iceman) lie flat:
-                // the face normal is along Y and the body height along Z. Rotate
-                // those to the normal XY face / +Z front layout.
                 var allSize = allMax - allMin;
                 if (pack.Kind != InstrumentKind.DrumSet && allSize.y < allSize.z * 0.6f && allSize.z > 0.1f)
                 {
@@ -1170,8 +1103,6 @@ namespace StageTourModKit
 
                     var mesh = new Mesh();
                     mesh.name = pack.MeshPrefix + name;
-                    // Keep the runtime mesh alive across the game's scene load
-                    // (Resources.UnloadUnusedAssets would destroy it otherwise).
                     mesh.hideFlags = HideFlags.DontUnloadUnusedAsset;
                     mesh.SetVertices(verts);
                     mesh.SetNormals(normals);
@@ -1180,9 +1111,6 @@ namespace StageTourModKit
                     mesh.RecalculateBounds();
                     if (vc > 0)
                     {
-                        // Set bounds from the vertices as a safety net so
-                        // culling is correct even if RecalculateBounds is a
-                        // no-op on a runtime mesh.
                         mesh.bounds = new Bounds((rawPart.Min + rawPart.Max) * 0.5f, rawPart.Max - rawPart.Min);
                     }
 
@@ -1232,7 +1160,7 @@ namespace StageTourModKit
             }
         }
 
-        private static Texture2D LoadTexture(string path, string name, string prefix)
+        internal static Texture2D LoadTexture(string path, string name, string prefix)
         {
             try
             {
@@ -1303,11 +1231,6 @@ namespace StageTourModKit
 
         private static bool _collectionSortLogged;
 
-        /// <summary>
-        /// The collection page sorts instruments by rarity first, then by name,
-        /// so names are not alphabetical across rarities. Sort every instrument
-        /// page by display name only.
-        /// </summary>
         private static void CosmeticsMenuInitializePostfix(CosmeticsMenu __instance, CosmeticPageType pageType, bool hasVariants)
         {
             try
@@ -1360,11 +1283,6 @@ namespace StageTourModKit
             });
         }
 
-        /// <summary>
-        /// Band Setup shows guitars and basses as variant-group rows named after
-        /// their source game. Show every instrument as its own sorted row, like
-        /// the drum set page already does.
-        /// </summary>
         private static bool ShowCosmeticGroupPrefix(CosmeticPanel __instance,
             Il2CppSystem.Collections.Generic.IReadOnlyList<CosmeticGroupEntry> cosmeticGroupEntries,
             BandMemberProfile bandMemberProfile, CosmeticType cosmeticType)
@@ -1405,7 +1323,6 @@ namespace StageTourModKit
             }
         }
 
-        /// <summary>Sorts flat instrument lists (for example the drum set page) by name.</summary>
         private static bool ShowCosmeticListPrefix(CosmeticPanel __instance,
             Il2CppSystem.Collections.Generic.List<Cosmetic> cosmetics,
             BandMemberProfile bandMemberProfile, CosmeticType cosmeticType)
@@ -1427,9 +1344,6 @@ namespace StageTourModKit
                     else if (a.Pointer != b.Pointer) same = false;
                 }
                 if (same) return true;
-                // Write the sorted order into the caller's list. A ref
-                // assignment to a class parameter is not guaranteed to write
-                // back under Harmony on IL2CPP.
                 for (int i = 0; i < n; i++) cosmetics[i] = items[i];
                 if (!_bandListLogged) { _bandListLogged = true; Log.LogInfo("band setup: sorted instrument list " + n + " rows"); }
                 return true;
@@ -1445,11 +1359,6 @@ namespace StageTourModKit
         private static bool _bandGroupLogged;
         private static bool _bandListLogged;
 
-        /// <summary>
-        /// The collection menu groups guitars and basses by variant group, which
-        /// shows the source game names instead of the instruments. Disable that
-        /// for the instrument pages so every instrument is listed by its own name.
-        /// </summary>
         internal static void EnsureFlatCollectionPages()
         {
             try
@@ -1483,7 +1392,6 @@ namespace StageTourModKit
         }
     }
 
-    /// <summary>Startup host: waits for the cosmetic config, adds the packs, and swaps visuals when shown.</summary>
     public class SynysterInstrumentHost : MonoBehaviour
     {
         public SynysterInstrumentHost(IntPtr ptr) : base(ptr) { }
@@ -1531,13 +1439,11 @@ namespace StageTourModKit
                     InstrumentPort.Pack pack;
                     if (!string.IsNullOrEmpty(lookId))
                     {
-                        // Explicit look: one of our guitar/bass packs swaps, a vanilla look stays vanilla.
                         pack = InstrumentPort.FindPack(lookId);
                         if (pack == null || pack.Kind == InstrumentKind.DrumSet) continue;
                     }
                     else
                     {
-                        // Stage performer: follow the main profile choice for the matching kind.
                         var kind = InstrumentPort.KindOfTemplate(t);
                         if (!kind.HasValue) continue;
                         pack = InstrumentPort.MainPackFor(kind.Value);

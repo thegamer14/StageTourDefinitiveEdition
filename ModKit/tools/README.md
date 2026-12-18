@@ -28,6 +28,9 @@ The song list and its metadata come from `Mods\dump\manifest.json`.
 | `find_layout.py <file> <notes.txt>` | Tries record layouts (1–2 varints plus 0–8 bytes) against the note times. It cannot express the block layout below. |
 | `three_blocks.py <file> <notes.txt>` | Tries N tick varints, then N microsecond varints, then the elements. No match on the dumped song. |
 | `compare_arrays.py <file> <arrays_prefix>` | Searches the dumped file for the note arrays read from memory. |
+| `convert_character.py` | Scans and converts GHWTDE character mods into Stage Tour character packs (see below). |
+| `import_character.py` | Imports a skinned or static model (glTF/GLB/OBJ) into a Stage Tour character pack and auto-rigs it (see below). |
+| `character_rig.py` | Shared rig code for character packs: carrier loader, joint name matching, static auto-weights, neck/hand/shoulder auto-fixes. |
 
 ## Format notes
 
@@ -600,6 +603,146 @@ keys. STAGE TOUR offers The Search in the guitar, rhythm, drums and vocal
 sections. `build_search_chart.py` writes the game chart from the supplied
 source MIDI, `export_clone_hero.py nf_thesearch` builds the YARG folder, and
 `validate_clone_hero.py` checks it.
+
+## Characters
+
+Stage Tour character packs live in `Mods/Characters/<Pack>/`: `manifest.json`,
+`model.bin` (SGTC v1) and `textures/*.png`. The Mod Kit plugin
+(`CharacterPort.cs`) loads every pack, clones the `EldricVeyne` carrier
+character (`Character.EldricVeyne.Default`), adds it to Collection > CHARACTERS
+and swaps the spawned rig body and head meshes when the character is shown.
+A pack can hold only a body or only a head; the plugin hides the carrier mesh
+of the slot the pack does not replace.
+
+### Rigging notes from the game binaries
+
+The Stage Tour rig was read from the shipped `GameAssembly.dll` with
+Il2CppDumper (metadata version 39) and Ghidra. The metadata type and method
+dump gives the names and fields; `ModKit/tools/ghidra_scripts/DecompileRig.java`
+renames the character functions and their callees from the metadata method
+table (a TSV of RVA, name, signature) and decompiles them in a Ghidra project.
+The functions that drive a character:
+
+| Function | RVA | Role |
+| --- | --- | --- |
+| `CharacterCosmeticInfo.MoveAllChildrenToParent` | `0x4A1B770` | Moves the cosmetic children (model parts) under the character root |
+| `CharacterRigTypeConfig.ApplyTo*Animator`, `Instantiate*IKRig` | | Applies the rig type's animator overrides and IK rig prefabs per role (guitarist, vocalist, drummer) |
+| `CharacterAnimationDatabase.Initialize`, `TryGetCharacterEntry` | `0x49FC220`, `0x49FC5C0` | Builds the lookup of animation entries (CharacterName, RigType, menu clips) |
+| `CharacterSelectionPersonaTemplate.Initialize` | `0x4A2B530` | Builds the Collection preview model under `Geometry`/`LOD_00` and its animator |
+| `GuitaristPersonaTemplate.Initialize`, `VocalistPersonaTemplate.Initialize`, `DrummerPersonaTemplate.Initialize` | `0x4A2D500`, `0x4A2C760`, `0x4A2EF20` | Spawn the role persona model on the rig |
+| `Persona.SetCosmetic`, `CosmeticInstance.MoveTo`, `CollectionsCosmeticSpawner.ShowCosmetic` | `0x4B14500`, `0x49FC7E0`, `0x491F030` | Select the cosmetic and show its instance in the Collection |
+
+A character is defined by `CharacterCosmeticInfo`: a root, a `RigType`
+(`FemaleAverage`, `MaleAverage`, `MaleLarge`, `MaleSmall`) and a
+`CharacterRigTypeConfig` with the role IK rig prefabs, animator overrides and
+drummer animation config. The spawned rig has two skinned mesh renderers,
+`LOD00_Body` and `LOD00_Head`, on the carrier skeleton (`BodyBones` 64 bones,
+`HeadBones` 16 bones in `converter_data/character_carrier.json`). Custom
+authors clone the carrier cosmetic, reuse its animation entry and rig type,
+and replace the two meshes with meshes weighted to the carrier bones. This is
+what `CharacterPort.cs` does for every pack.
+
+### Converting GHWTDE character mods
+
+`convert_character.py` turns Guitar Hero World Tour Definitive Edition
+character mods into Stage Tour character packs. A GHWTDE character mod folder
+has a `character.ini` and a matching `.skin.xen` model with a `.tex.xen`
+texture file under its `Content` folder. The script retargets the weighted
+model to the Stage Tour MaleLarge carrier skeleton (`EldricVeyne`) and writes
+`manifest.json`, `model.bin` (SGTC v1) and `textures/*.png`:
+
+```
+python ModKit/tools/convert_character.py --scan "DATA/MODS" [--library DIR] [--json]
+python ModKit/tools/convert_character.py --convert "DATA/MODS" [--library DIR] [--replace]
+```
+
+`MODS_DIR` is the GHWTDE `DATA/MODS` folder. `--convert` adds new packs;
+installed packs are skipped unless `--replace` is set. It needs Python 3 with
+Pillow and the extracted data files
+`converter_data/character_carrier.json` and
+`converter_data/ghwt_rocker_skeleton.json` (not in this repository).
+
+GHWTDE finger bones (`Bone_Hand_<Finger>_<Base|Mid|Top>_<L|R>`) map to the
+carrier finger bones. The GHWTDE hand mesh is a complete hand at GHWT size and
+pose, so `character_rig.fit_hands` moves the palm (wrist anchor to the carrier
+wrist, knuckles to the carrier knuckles), maps each finger along its carrier
+finger chain and rebuilds the finger weights along Finger1..Finger4 (joints
+shared 50/50). The palm follows only the wrist bone. A wrist skin band between
+the sleeve and the hand (a cuff part: at least 90 % Wrist and Elbow weights) is
+stretched with the hand: its hand-side end follows the moved hand and its
+sleeve-side end stays with the sleeve, so the wrist stays closed. The band is
+split into rings along its axis in the source mesh (`_band_rings`); each ring
+moves as one, the ring centres are spaced evenly from the sleeve end to the
+hand end, and the rings turn to face the new band axis, so the band stays a
+tube and does not fold. The hand and cuff normals and tangents are rebuilt
+from the fitted geometry (`recompute_normals`), so the moved hand and band
+shade smoothly. The GHWTDE
+leg bones sit at the inner edge of the leg mesh, so `convert_character.py`
+aims the Hip, Knee, Ankle and Toes offsets at the centre of the leg mesh
+slice at each joint height (`_refine_leg_shifts`) instead of the GHWT bone
+positions; this keeps the legs at the carrier leg bones and stops them from
+spreading apart. After the model is fitted to the carrier,
+`character_rig.apply_autofixes` also lowers the head so the chin sits at
+`Head_M.y - 0.10`, widens the neck skin 15 % and blends the shirt shoulder cap
+from Scapula to Shoulder with a smooth falloff on |x| (0.11 m to 0.19 m) so the
+cap stays under the sleeve when the arm lowers and the collar and chest stay
+still. The carrier torso (hip to neck) is longer than the GHWT torso, so a
+shirt weighted to the torso bones stretches with it. `_fit_shirt_length` in
+`convert_character.py` finds the shirt parts (body parts weighted to the upper
+torso bones that span the torso in the source) and scales their torso vertices
+below the shoulder line so the shirt keeps its source length relative to the
+body height; sleeve and lower-leg vertices stay on the carrier limbs, the hem
+stays below the top of the leg parts, and the shirt normals are rebuilt.
+
+### Importing a model (auto-rig)
+
+`import_character.py` builds the same kind of pack from a model that was never
+made for Stage Tour:
+
+```
+python ModKit/tools/import_character.py --import MODEL [--name NAME] [--library DIR] [--replace] [--json]
+```
+
+`MODEL` can be:
+
+- a skinned or static `.glb` / `.gltf` file,
+- a static `.obj` file (with its `.mtl` and texture files next to it),
+- a folder that holds one model file,
+- a GHWTDE mod folder with `character.ini` (passed to `convert_character.py`).
+
+The importer fits the model to the carrier rig and writes a normal character
+pack in `Mods/Characters`:
+
+1. Orientation and placement: glTF and OBJ are right-handed (a model facing
+   +Z has its left side at +X) while the carrier rig has its left side at -X.
+   Node transforms are baked into the geometry, the model is mirrored on X
+   (face winding reversed), then scaled to 1.96 m, set on the ground and
+   centred on the carrier axis. OBJ models that are taller in Z than in Y
+   (Blender Z-up export) are rotated first.
+2. Skinned models: source joints are matched to the carrier bones by name
+   (Mixamo `mixamorig:*` including Spine/Spine1..3, LeftLeg, toes and fingers;
+   Unity, Unreal, Blender and VRM/Daz-style names; plain names such as `hips`,
+   `spine1`, `left_arm`, `hand_l`). Inverse bind matrices are used when
+   present. Each joint keeps its own offset to its carrier bone and rotates
+   its bone direction onto the carrier direction, so a short or tall source
+   skeleton is remapped bone by bone and stays closed at weight boundaries;
+   several source joints can share one carrier bone. Joints with no name match
+   fall back to the nearest carrier bone. Vertices weighted mostly to `Head_M`
+   go to the head slot, the rest to the body slot.
+3. Static models: every vertex gets geometric auto-weights
+   (`character_rig.auto_weight_static`) from the nearest limb chain: arm and
+   finger bones for the arms, leg bones for the legs, spine and neck for the
+   torso. Head-slot vertices (above the collar and near the head axis) blend
+   between `Neck_M` and `Head_M`.
+4. Both paths then run the same auto-fixes as the GHWTDE converter: neck
+   length and the shoulder blend. The hand geometry fit is skipped because
+   imported hands are already retargeted or auto-weighted to the carrier hand.
+
+`--name` sets the display name (default: file name), `--replace` rebuilds an
+existing `Imported_<Name>` pack, and `--json` prints the result for scripts.
+The tuning constants (`NECK_CHIN_DROP`, `NECK_WIDEN`, `SHOULDER_BLEND_*`,
+`FINGER_*`) are at the top of `character_rig.py`; `LEG_GHWT` is just above
+`_refine_leg_shifts` in `convert_character.py`.
 
 ## Converting a custom track
 

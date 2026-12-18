@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build an FSB5 bank for a STAGE TOUR custom song at 44.1 kHz mono PCM16.
 
 The game wraps an FSB5 bank in a 192-byte header. This script writes only the
@@ -219,8 +218,6 @@ def build_with_info(folder: str, rate: int, fallback: bool = False):
             data[name] = b"\x00\x00" * (rate // 2)
         else:
             continue
-        # FMOD rejects a stream with zero samples. Give the count-in stream a
-        # short silence when the source has nothing to resample.
         if name == "count-in" and len(data[name]) < 2:
             data[name] = b"\x00\x00" * (rate // 2)
         frames = len(data[name]) // 2
@@ -234,7 +231,6 @@ def build_with_info(folder: str, rate: int, fallback: bool = False):
     names = [name for name in NAMES if name in data]
     count = len(names)
 
-    # FSB5 sample data starts after header + sample headers + names.
     name_table = bytearray(b"\x00" * (4 * count))
     offsets = []
     for name in names:
@@ -266,9 +262,6 @@ def build_with_info(folder: str, rate: int, fallback: bool = False):
     base += b"FSB5"
     base += struct.pack("<IIIIII", 1, count, sample_headers_size,
                         len(name_table), data_size, CODEC_PCM16)
-    # Match the vanilla FSB5 header layout: data version 1, flags 0, an
-    # 8-byte compatibility hash and a 16-byte GUID (MD5 of headers + base).
-    # Data version 0 made FMOD play streams at wrong offsets.
     base += struct.pack("<II", 1, 0)
     base += b"\x00" * 8
     base += b"\x00" * 16

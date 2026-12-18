@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Split every decrypted song bank into WAV stems with vgmstream.
 
 Reads Mods/dump/audio/*.fsb, writes Mods/dump/stems/<song>/*.wav, checks that

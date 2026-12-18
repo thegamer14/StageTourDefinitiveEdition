@@ -52,7 +52,6 @@ def try_layout(payload, start, varints_per_record, bytes_per_record, known):
     except Exception:
         return None
 
-    # absolute first, deltas after
     acc = 0
     seq = []
     for vals in times:
@@ -60,7 +59,6 @@ def try_layout(payload, start, varints_per_record, bytes_per_record, known):
         seq.append(acc)
     if all(abs(a - b[1]) <= 2 for a, b in zip(seq, known)):
         return ("abs+delta", seq)
-    # all absolute
     if all(abs(v[0] - b[1]) <= 2 for v, b in zip(times, known)):
         return ("absolute", [v[0] for v in times])
     return None

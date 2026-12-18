@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build the self-contained Windows converter: ModKit/tools/StageTourConverter.exe.
 
 PyInstaller packs the Python runtime, Pillow, cryptography, the converter

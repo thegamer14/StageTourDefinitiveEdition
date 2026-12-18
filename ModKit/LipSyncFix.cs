@@ -6,12 +6,6 @@ using RebirthClient.Venues.Common;
 
 namespace StageTourModKit
 {
-    /// <summary>
-    /// Converted charts have no 'STlp' lip sync block, so the game loads empty
-    /// lip sync data. LipSyncController.ChartUpdate then indexes Visemes[0]
-    /// every frame and VenueController logs an ArgumentOutOfRangeException for
-    /// each vocalist. Skip the update when there are no visemes to read.
-    /// </summary>
     public static class LipSyncFix
     {
         private static readonly ManualLogSource Log =

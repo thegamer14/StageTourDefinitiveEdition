@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validate every Clone Hero / YARG folder built by export_clone_hero.py.
 
 Checks the required files, every stem that the source bank had, the star power

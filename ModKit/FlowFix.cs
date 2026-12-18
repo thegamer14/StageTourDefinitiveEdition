@@ -17,10 +17,6 @@ using UnityEngine;
 
 namespace StageTourModKit
 {
-    /// <summary>
-    /// Watches the custom-song start flow and gives AutoCheck one safe call to
-    /// submit the current stage row. It never advances the menu by itself.
-    /// </summary>
     public static class FlowFix
     {
         internal static readonly ManualLogSource Log =
@@ -102,9 +98,6 @@ namespace StageTourModKit
             catch (Exception ex) { Log.LogWarning("flow: modifier panel log failed: " + ex.Message); }
         }
 
-        /// <summary>
-        /// Submits the current stage row once. The caller decides when to use it.
-        /// </summary>
         public static bool AdvanceOnce(Player player)
         {
             try
@@ -301,7 +294,6 @@ namespace StageTourModKit
         }
     }
 
-    /// <summary>Logs a compact flow snapshot when the visible screen type changes.</summary>
     public class FlowFixBehaviour : MonoBehaviour
     {
         public FlowFixBehaviour(IntPtr ptr) : base(ptr) { }

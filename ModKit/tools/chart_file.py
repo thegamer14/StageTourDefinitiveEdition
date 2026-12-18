@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Read a Clone Hero / YARG .chart text file.
 
 The returned dictionary has the same shape as midi_chart.read_mid, so the
@@ -51,7 +50,6 @@ INSTRUMENTS = {
     'Drums': 'PART DRUMS',
 }
 
-# Extra names used by some older charts.
 LEGACY_INSTRUMENTS = {
     'Guitar': 'PART GUITAR',
     'Bass': 'PART BASS',
@@ -59,7 +57,6 @@ LEGACY_INSTRUMENTS = {
     'Keys': 'PART KEYS',
 }
 
-# Drum note numbers in .chart files.
 DRUM_KICK = 0
 DRUM_RED = 1
 DRUM_YELLOW = 2
@@ -145,8 +142,6 @@ def _parse_sync(lines):
                 continue
             if value <= 0:
                 continue
-            # Standard .chart files store milli-BPM (137000 = 137 BPM).
-            # Accept plain BPM too for older hand-written charts.
             if value < 1000:
                 value *= 1000.0
             usec = int(round(60_000_000_000.0 / value))
@@ -166,7 +161,6 @@ def _parse_sync(lines):
 
 def _normalise_event_text(text):
     text = _unquote(text)
-    # The .chart spec allows [event] as another spelling of event.
     if text.startswith('[') and text.endswith(']'):
         inner = text[1:-1].strip()
         if (inner.startswith('section ') or inner.startswith('section_') or
@@ -255,9 +249,9 @@ def _build_five_fret(diff, notes, spans):
         if 0 <= value <= 4:
             lane = value
         elif value == 7:
-            lane = 0  # open note -> green
+            lane = 0
         else:
-            continue  # forced (5), tap (6) and other modifiers
+            continue
         out.append((tick, base + lane, tick + length))
     for tick, value, length in spans:
         if value == 2 and length > 0:
@@ -395,7 +389,6 @@ def read_chart(path):
             'lyrics': event_sections,
         })
 
-    # Collect all difficulty sections for each instrument.
     grouped = {}
     for name, lines in sections.items():
         key = _section_key(name)

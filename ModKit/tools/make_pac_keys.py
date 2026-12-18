@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build the embedded key table for PacExtract from the dumped game data.
 
 The standalone PacExtract app needs only songs.pac.  It carries a small key
@@ -47,11 +46,11 @@ def read_song_table():
         for _ in range(count):
             name_length = f.read(1)[0]
             song = f.read(name_length).decode('utf-8')
-            f.read(16)  # album art MD5
+            f.read(16)
             chart_md5 = f.read(16)
-            f.read(12)  # chart offset and length
+            f.read(12)
             audio_md5 = f.read(16)
-            f.read(12)  # audio offset and length
+            f.read(12)
             rows.append({'id': song, 'chart_md5': chart_md5, 'audio_md5': audio_md5})
     return rows
 

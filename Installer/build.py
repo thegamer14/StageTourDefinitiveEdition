@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build Stage Tour Definitive Edition: launcher, payload zip and Setup.exe.
 
 Outputs:
@@ -28,7 +27,8 @@ DIST = os.path.join(HERE, 'dist')
 VERSION = '2.1'
 
 TOOLS = [
-    'convert_song.py', 'convert_instrument.py', 'import_song.py', 'convert_chart.py', 'chart_file.py',
+    'convert_song.py', 'convert_instrument.py', 'convert_character.py', 'character_rig.py',
+    'import_character.py', 'import_song.py', 'convert_chart.py', 'chart_file.py',
     'build_custom_pac.py', 'pac_crypto.py', 'make_bank.py', 'tool_paths.py',
     'con_file.py', 'mogg_crypto.py', 'hmx_image.py',
     'chartformat.py', 'decode_guitar.py', 'midi_chart.py', 'trackprefix.py',
@@ -119,18 +119,14 @@ def stage_payload(launcher_exe, plugin_dll):
             with zf.open(info, 'r') as src, open(dest, 'wb') as out:
                 shutil.copyfileobj(src, out)
 
-    # Plugin goes into BepInEx/plugins.
     plugins = os.path.join(stage, 'BepInEx', 'plugins')
     os.makedirs(plugins, exist_ok=True)
     shutil.copy2(plugin_dll, os.path.join(plugins, 'StageTourModKit.dll'))
 
-    # Launcher (self-contained, one file) at the game root.
     shutil.copy2(launcher_exe, os.path.join(stage, 'StageTourModLauncher.exe'))
 
-    # Quick guide at the game root.
     shutil.copy2(os.path.join(HERE, 'README.txt'), os.path.join(stage, 'StageTourDefinitiveEdition-README.txt'))
 
-    # Converter tools and template data.
     tools_src = os.path.join(ROOT, 'ModKit', 'tools')
     tools_dst = os.path.join(stage, 'ModKit', 'tools')
     os.makedirs(tools_dst, exist_ok=True)
@@ -161,8 +157,6 @@ def stage_payload(launcher_exe, plugin_dll):
     shutil.copy2(notices_src, os.path.join(tools_dst, 'THIRD-PARTY-NOTICES.txt'))
     shutil.copytree(os.path.join(tools_src, 'converter_data'), os.path.join(tools_dst, 'converter_data'))
 
-    # Input dumps for the Controls tab. Do not ship bindings.json: keep the
-    # player's own keys (or the game defaults on a fresh install).
     controls_dst = os.path.join(stage, 'Mods', 'controls')
     os.makedirs(controls_dst, exist_ok=True)
     for name in ('PlayerActions.json', 'DefaultInputActions.json'):
@@ -171,15 +165,10 @@ def stage_payload(launcher_exe, plugin_dll):
             raise SystemExit('missing input dump ' + src)
         shutil.copy2(src, os.path.join(controls_dst, name))
 
-    # Docs and folder manifest examples.
     os.makedirs(os.path.join(stage, 'Mods'), exist_ok=True)
     shutil.copy2(os.path.join(ROOT, 'Mods', 'README.md'), os.path.join(stage, 'Mods', 'README.md'))
     shutil.copy2(os.path.join(ROOT, 'Mods', 'manifest.example.json'), os.path.join(stage, 'Mods', 'manifest.example.json'))
 
-    # Ported instrument packs ship with the installer. They stay out of git,
-    # but the public installer payload includes the local Mods/Instruments tree.
-    # Copy only runtime files (manifest, model and textures) so authoring
-    # folders such as src/ with blend files, scripts and logs do not ship.
     instruments_src = os.path.join(ROOT, 'Mods', 'Instruments')
     if not os.path.isdir(instruments_src):
         raise SystemExit('missing instrument packs: ' + instruments_src)
@@ -213,7 +202,6 @@ def stage_payload(launcher_exe, plugin_dll):
         raise SystemExit('no instrument packs found in ' + instruments_src)
     print('instrument packs staged: %d' % staged_packs)
 
-    # Keep user data out of the package.
     for forbidden in ('Mods/native_pac.txt', 'Mods/songs_custom.pac', 'Mods/controls/bindings.json'):
         p = os.path.join(stage, forbidden.replace('/', os.sep))
         if os.path.exists(p):

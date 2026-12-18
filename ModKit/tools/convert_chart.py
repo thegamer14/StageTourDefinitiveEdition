@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Convert a Clone Hero / YARG chart (.mid or .chart) into a STAGE TOUR STSG chart.
 
 The output is a full ten-track chart in the game's own format:
@@ -55,7 +54,6 @@ DRUM_GREEN_CYMBAL = 128
 DRUM_TOM_MARKERS = {110: DRUM_YELLOW_PAD, 111: DRUM_BLUE_PAD, 112: DRUM_GREEN_PAD}
 
 
-# ---------------------------------------------------------------- helpers
 
 def find_track(chart, names):
     """Return the first track whose name matches, in the order given."""
@@ -144,7 +142,6 @@ def encode_spline(rows):
     return bytes(out)
 
 
-# ---------------------------------------------------------------- cover art
 
 def make_cover(album_path, size=COVER_SIZE):
     """Return an upright square PNG for the song chart."""
@@ -174,7 +171,6 @@ def make_cover(album_path, size=COVER_SIZE):
         return buf.getvalue()
 
 
-# ---------------------------------------------------------------- tempo/map
 
 def build_tempo_track(chart):
     """Tempo list plus time signatures, in the game's TempoTrack layout."""
@@ -187,7 +183,6 @@ def build_tempo_track(chart):
     if not entries or entries[0][0] != 0:
         entries.insert(0, (0, 500000))
     elif entries[0][1] != 500000:
-        # Shipped charts start with the default 500000 tempo entry.
         entries.insert(0, (0, 500000))
 
     sigs = []
@@ -270,7 +265,6 @@ def build_beat_map(chart, end_us, sigs):
     return struct.pack('<I', count) + bytes(out), count
 
 
-# ---------------------------------------------------------------- sections
 
 def build_sections(chart):
     """Section names from section and Rock Band prc text events.
@@ -320,7 +314,6 @@ def build_sections(chart):
     return bytes(out), len(rows)
 
 
-# ---------------------------------------------------------------- five fret
 
 def collect_five(division, track, diff, bits):
     """Return one list of (lane mask, hold ticks) per tick."""
@@ -379,7 +372,6 @@ def build_pad(chart, track):
     return prefix + bytes(blocks), counts
 
 
-# ---------------------------------------------------------------- drums
 
 def encode_drum_block(records):
     out = bytearray(struct.pack('<I', len(records)))
@@ -387,7 +379,7 @@ def encode_drum_block(records):
     for record in records:
         out += write_varint(record['t'] - previous)
         out.append(record['lane'] & 0xFF)
-        out.append(0)  # dynamics: normal
+        out.append(0)
         previous = record['t']
     return bytes(out)
 
@@ -460,7 +452,6 @@ def build_drums(chart, track):
     return bytes(prefix) + bytes(blocks) + struct.pack('<I', 0), counts, len(fill_rows)
 
 
-# ---------------------------------------------------------------- vocals
 
 def build_vocals(chart, track):
     """Lead vocal track with lyrics, pitch spline, phrases and percussion."""
@@ -482,7 +473,6 @@ def build_vocals(chart, track):
         if talkie:
             text = text[:-1]
         if not text:
-            # A pitch change inside a syllable has no new lyric.
             if not notes:
                 continue
             text = '+'
@@ -545,18 +535,18 @@ def build_vocals(chart, track):
         powered.append((begin, end, kind))
 
     out = bytearray()
-    out += encode_phrases(powered)            # VocalPhrases 1
-    out += encode_phrases([])                 # VocalPhrases 2 (lead)
-    out += encode_spans(range_rows)           # RangeShifts
-    out += encode_values(lyric_shift_times)   # LyricShifts
-    out += encode_spans(power_rows)           # PowerWindows
-    out += encode_spans(power_rows)           # PowerPhrases
-    out += struct.pack('<I', 0)               # TuningInMidiCents
-    out += encode_lyrics(lyric_rows)          # Lyrics, part 0
-    out += encode_spline(spline_rows)         # NoteSpline, part 0
+    out += encode_phrases(powered)
+    out += encode_phrases([])
+    out += encode_spans(range_rows)
+    out += encode_values(lyric_shift_times)
+    out += encode_spans(power_rows)
+    out += encode_spans(power_rows)
+    out += struct.pack('<I', 0)
+    out += encode_lyrics(lyric_rows)
+    out += encode_spline(spline_rows)
     out += encode_values(playable_percussion)
     out += encode_values(sound_only_percussion)
-    out += struct.pack('<I', 0)               # KeySignatures
+    out += struct.pack('<I', 0)
     stats = {
         'lyrics': len(lyric_rows),
         'spline': len(spline_rows),
@@ -566,7 +556,6 @@ def build_vocals(chart, track):
     return bytes(out), stats
 
 
-# ---------------------------------------------------------------- convert
 
 def _note_range(chart):
     first = None
@@ -666,7 +655,7 @@ def convert(midi_path, album_path, out_path, length_ms=None, chart=None):
         stats['vocals'] = vocal_stats
     else:
         payloads.append(b'')
-    payloads.append(b'')  # four-lane pad has no Clone Hero track
+    payloads.append(b'')
     if keys is not None:
         payload, counts = build_pad(chart, keys)
         payloads.append(payload)
@@ -696,7 +685,6 @@ def convert(midi_path, album_path, out_path, length_ms=None, chart=None):
         handle.write(data)
     os.replace(tmp, out_path)
 
-    # Read back with our readers and check every track.
     parsed = parse(out_path)
     if len(parsed['tracks']) != 10:
         raise AssertionError('readback found %d tracks' % len(parsed['tracks']))

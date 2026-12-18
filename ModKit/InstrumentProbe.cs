@@ -14,7 +14,6 @@ using UnityEngine;
 
 namespace StageTourModKit
 {
-    /// <summary>Diagnostic probe for guitar cosmetics and spawned guitar objects.</summary>
     public class InstrumentProbe : MonoBehaviour
     {
         public InstrumentProbe(IntPtr ptr) : base(ptr) { }

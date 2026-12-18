@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Convert Guitar Hero World Tour Definitive Edition instrument mods.
 
 Only GHWTDE instrument mods work: a folder (or nested folders) with an
@@ -50,9 +49,6 @@ class ConvertError(Exception):
     pass
 
 
-# ---------------------------------------------------------------------------
-# Binary readers (GHWTDE .skin.xen and .tex.xen, big-endian)
-# ---------------------------------------------------------------------------
 
 def _require(data, offset, size, what):
     if offset < 0 or size < 0 or offset + size > len(data):
@@ -305,7 +301,6 @@ def _read_mesh(skin, mesh):
                 raise ConvertError('bad GHWTDE mesh piece vertex count')
             for _ in range(count):
                 if has_weights:
-                    # PC/GHWTDE weighted vertex: three float4 rows and weights.
                     _require(data, o, 56, 'mesh weighted vertex')
                     x1 = struct.unpack_from('>3f', data, o)
                     x2 = struct.unpack_from('>3f', data, o + 16)
@@ -317,7 +312,6 @@ def _read_mesh(skin, mesh):
                     _require(data, o, 12, 'mesh position')
                     co = _from_ghwt(struct.unpack_from('>3f', data, o))
                     o += 12
-                    # UV/normal data for unweighted meshes already came from UV block.
                     no = (0.0, 1.0, 0.0)
                 if vidx < len(verts):
                     verts[vidx]['co'] = co
@@ -366,9 +360,6 @@ def _read_mesh(skin, mesh):
     return verts, faces
 
 
-# ---------------------------------------------------------------------------
-# Mod folder discovery and matching
-# ---------------------------------------------------------------------------
 
 def _clean(value):
     return ' '.join((value or '').split()).strip()
@@ -482,7 +473,6 @@ def _resolve_skin(mod_dir, mesh_value):
         return exact[0]
     if len(skins) == 1:
         return skins[0]
-    # Some mods have a slightly wrong Mesh name but one clear stem match.
     wanted = _compact(base.replace('.skin', ''))
     close = [p for p in skins if _compact(os.path.basename(p)[:-9]) == wanted]
     if len(close) == 1:
@@ -640,7 +630,6 @@ def _match_score(mod, entry, mf=None):
         return 300
     if rel and ('ghwtde mod:' in entry['desc_path'] and rel in entry['desc_path']):
         return 260
-    # Exact display/title candidates.
     candidates = []
     if natural_finish:
         if inst:
@@ -663,7 +652,6 @@ def _match_score(mod, entry, mf=None):
             best = max(best, score - 4)
     if best:
         return best
-    # Display has "Base - Finish"; compare both parts.
     if ' - ' in entry['display_raw']:
         base_part, fin_part = entry['display_raw'].rsplit(' - ', 1)
         if finish and _norm(fin_part) == finish:
@@ -674,13 +662,11 @@ def _match_score(mod, entry, mf=None):
                 return 116
             if base_tokens and base_tokens.issubset(mod_tokens):
                 return 110
-    # Existing display is a short name contained in the mod title (e.g. Synyster Gates).
     if not natural_finish and entry['display_norm'] and ' - ' not in entry['display_raw']:
         dt = set(_tokens(entry['display_norm']))
         mt = set(_tokens(mod.get('name', '') + ' ' + mod.get('inst_name', '')))
         if len(dt) >= 2 and dt.issubset(mt) and len(dt) < len(mt):
             return 96
-    # Compact folder or ID suffix matching.
     if mf['finish_compact'] and _compact(entry['display'].rsplit(' - ', 1)[-1]) == mf['finish_compact']:
         if natural_finish:
             base_c = _compact(inst or name)
@@ -696,7 +682,6 @@ def _match_score(mod, entry, mf=None):
             base_c = mf['inst_compact'] or mf['name_compact']
             if base_c and base_c in entry['id_compact']:
                 return 92
-    # Rare token overlap, mainly for renamed packs such as Ringo's Ludwig Kit.
     stop = {
         'guitar', 'bass', 'drum', 'drums', 'set', 'kit', 'the', 'of', 'a', 'an',
         'and', 'les', 'paul', 'fender', 'gibson', 'stratocaster', 'edition', 'mod',
@@ -794,7 +779,6 @@ def scan_mods(root, library_dir):
                 'displayName': _display_name(mod), 'kind': mod['kind'],
                 'mesh': mod['mesh'], 'texture': mod['tex'],
             })
-            # Validate that this is a GHWTDE model/texture pair.
             parse_skin(mod['mesh'])
             parse_tex(mod['tex'])
             mod['source_hash'] = _source_hash(mod['mesh'], mod['tex'])
@@ -838,9 +822,6 @@ def scan_mods(root, library_dir):
     }
 
 
-# ---------------------------------------------------------------------------
-# Pack building
-# ---------------------------------------------------------------------------
 
 def _choose_texture(material, tex_map):
     samples = material['samples']
@@ -936,8 +917,6 @@ def _build_parts_and_images(mod, skin, textures):
     cy = (miny + maxy) * 0.5
     cz = (minz + maxz) * 0.5
 
-    # Unity axes used by the existing packs: X mirrored, Y up from source Z,
-    # Z from source Y. Centre and scale the whole model.
     for part in parts:
         out_verts = []
         for v in part['verts']:
@@ -1125,9 +1104,6 @@ def _model_bytes(parts, texture_names):
     return bytes(out)
 
 
-# ---------------------------------------------------------------------------
-# Commands
-# ---------------------------------------------------------------------------
 
 def cmd_scan(args):
     result = scan_mods(args.scan, args.library or DEFAULT_LIBRARY)

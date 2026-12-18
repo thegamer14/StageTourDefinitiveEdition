@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Read the Themida export slots and dump the code they point to.
 
 Usage: python dump_slots.py [process.exe] [module.dll]
@@ -70,13 +69,11 @@ def main():
         for rva, name in ((0x1480, "Decrypt"), (0x1610, "DecryptFresh"), (0x1F40, "Init")):
             data = read(handle, base + rva, 24)
             print(name, "at", hex(base + rva), "bytes", data.hex() if data else "unreadable")
-        # Fixed Themida slots seen in the loaded image.
         for slot, name in ((0x17F340000, "Decrypt_slot"), (0x17F350000, "DecryptFresh_slot")):
             target = qword(handle, slot)
             print(name, "slot", hex(slot), "->", hex(target) if target else "unreadable")
             if target:
                 dump_at(handle, target, name)
-        # Also dump the module's packed region if it is readable.
         dump_at(handle, base + 0x1000, "module_text", 0x40000)
     finally:
         k32.CloseHandle(ctypes.c_void_p(handle))

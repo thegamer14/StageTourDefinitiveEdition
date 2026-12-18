@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Restore the vanilla manifest and host row in songs_plain.pac.
 
 The game rejects a plain manifest and a changed host row, and then hides every

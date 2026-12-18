@@ -63,6 +63,13 @@ Edition instrument mods into Stage Tour packs in Mods\Instruments. Pick the
 GHWTDE DATA\MODS folder. Only GHWTDE mod folders with instrument.ini, a
 .skin.xen model and a .tex.xen texture file work.
 
+CHARACTER MODS
+Character packs for Mods\Characters can be built from Guitar Hero World Tour
+Definitive Edition character mods with ModKit\tools\convert_character.py,
+or from a skinned or static model (glTF/GLB/OBJ) with the auto-rig importer
+ModKit\tools\import_character.py (needs Python 3 with Pillow). The Mod Kit
+plugin adds each pack to Collection > Characters.
+
 INSTRUMENTS
 This update includes 551 ported instrument packs in Mods\Instruments.
 Open Quickplay, pick a song and stage, then open Appearance and choose

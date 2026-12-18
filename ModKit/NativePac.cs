@@ -8,13 +8,6 @@ using RebirthClient.Common.Song;
 
 namespace StageTourModKit
 {
-    /// <summary>
-    /// Loads a full custom songs package (Mods/songs_custom.pac) through the
-    /// game's own package loader. The package holds a valid encrypted manifest,
-    /// table and song data, so no decrypt hook or node patch is used.
-    /// Create Mods/native_pac.txt to turn it on. The file may hold the package
-    /// name; the default is songs_custom.pac.
-    /// </summary>
     public static class NativePac
     {
         public const string FlagFile = "native_pac.txt";

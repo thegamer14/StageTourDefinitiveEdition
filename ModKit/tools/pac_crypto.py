@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Encrypt and decrypt STAGE TOUR package files (songs.pac format).
 
 This is the recovered cipher from AssetLoading.dll.

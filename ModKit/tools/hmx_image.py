@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Decode Harmonix HMX texture files used for Rock Band album art.
 
 Rock Band packages store album covers as .png_xbox or .png_ps3 files: a
@@ -91,7 +90,7 @@ def decode_to_png(source, dest):
     for block_y in range(height // 4):
         for block_x in range(width // 4):
             if image_format == FORMAT_DXT3:
-                offset += 8  # explicit alpha, not used for opaque covers
+                offset += 8
             if xbox:
                 c0 = (data[offset] << 8) | data[offset + 1]
                 c1 = (data[offset + 2] << 8) | data[offset + 3]

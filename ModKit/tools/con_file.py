@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Read Rock Band CON/LIVE/PIRS (STFS) song packages for the converter.
 
 A .con package is an Xbox 360 STFS container.  It holds a songs.dta file,
@@ -41,8 +40,6 @@ INSTRUMENT_KEYS = {
     'music': 'song',
 }
 
-# Rank thresholds from the Rock Band authoring guide, lowest rank for each
-# difficulty tier 1 to 7.  Keys follow the instrument name in songs.dta.
 RANK_TIERS = {
     'drum': (1, 133, 169, 208, 294, 349, 401),
     'drums': (1, 133, 169, 208, 294, 349, 401),
@@ -341,7 +338,6 @@ def _scan_folder(folder):
     return files
 
 
-# ---------------------------------------------------------------- DTA reader
 
 def _tokenize_dta(text):
     tokens = []
@@ -407,7 +403,7 @@ def parse_dta(text):
 
     def parse_list():
         nonlocal pos
-        pos += 1  # '('
+        pos += 1
         items = []
         while pos < len(tokens):
             tok = tokens[pos]
@@ -677,7 +673,6 @@ def parse_songs_dta(text):
         if song:
             songs.append(song)
     if not songs:
-        # Some packs nest the song forms below one wrapper list.
         def walk(node):
             for item in node:
                 if isinstance(item, list):
@@ -700,7 +695,6 @@ def _read_text_file(path):
         return raw.decode('latin1', 'replace')
 
 
-# ---------------------------------------------------------------- file lookup
 
 def _find_file(files, rel, folder_hint=None):
     if not rel:
@@ -708,7 +702,6 @@ def _find_file(files, rel, folder_hint=None):
     rel = str(rel).replace('\\', '/').lstrip('/').lower()
     if rel in files:
         return files[rel]
-    # Case-insensitive is already handled by lower keys; try without a leading folder.
     base = rel.rsplit('/', 1)[-1]
     matches = [path for key, path in files.items() if key.rsplit('/', 1)[-1] == base]
     if folder_hint:
@@ -744,7 +737,6 @@ def _find_album(files, song):
         path = _find_file(files, candidate, directory)
         if path and _looks_like_image(path):
             return path
-    # Look for any album art in the song folder, preferring a _keep image.
     prefix = (directory + '/').lower() if directory else ''
     found = []
     for key, path in files.items():
@@ -833,7 +825,6 @@ def _write_song_ini(path, song):
         handle.write('\n'.join(lines) + '\n')
 
 
-# ---------------------------------------------------------------- MOGG audio
 
 def _mogg_ogg_path(mogg_path, work_dir, log=print):
     """Return (ogg_path, temporary) for a plain, 0x0A or encrypted MOGG."""
@@ -900,9 +891,6 @@ def _ffmpeg_filter(indices, vols):
         labels.append('[a%d]' % number)
     if len(labels) == 1:
         return chain[0].replace('[a0]', '[out]')
-    # Average the channels into one mono stem.  Summing a stereo pair at
-    # full scale would add 6 dB and clip.  amix normalize=1 scales each
-    # branch by 1 / number of inputs.
     graph = ';'.join(chain) + ';' + ''.join(labels)
     graph += ('amix=inputs=%d:duration=longest:dropout_transition=0:normalize=1[out]'
               % len(labels))
@@ -970,7 +958,6 @@ def decode_mogg(mogg_path, song, song_dir, log=print):
                 log('%s: channels %s -> %s' % (name, ','.join(str(i) for i in indices),
                                                os.path.basename(out_path)))
         else:
-            # No track table: use the whole file as the full mix.
             out_path = os.path.join(song_dir, 'song.wav')
             _decode_full_mix(ffmpeg, ogg_path, out_path)
             log('no track map in songs.dta; using the full MOGG mix')
@@ -982,7 +969,6 @@ def decode_mogg(mogg_path, song, song_dir, log=print):
                 pass
 
 
-# ---------------------------------------------------------------- prepare songs
 
 def _copy_album(source, song_dir):
     ext = os.path.splitext(source)[1].lower()
@@ -1030,7 +1016,6 @@ def _find_midi(files, song):
             found.append((0 if sub.lower() in name else 1, key, path))
     if found:
         return sorted(found)[0][2]
-    # Last resort: if the package holds exactly one chart, use it.
     all_midi = [key for key in files
                 if key.endswith(('.mid', '.midi')) and 'preview' not in key.rsplit('/', 1)[-1]]
     if len(all_midi) == 1:

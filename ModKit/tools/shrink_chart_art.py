@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Replace the PNG art inside an STSG chart and shift the chart blocks.
 
 The game caches the host chart with a fixed read length. A large embedded

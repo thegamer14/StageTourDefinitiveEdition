@@ -139,7 +139,6 @@ namespace StageTourLauncher
             return 0;
         }
 
-        /// <summary>The folder that holds StageTour.exe: this exe's folder, or a parent.</summary>
         public static string GameRoot()
         {
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
@@ -190,7 +189,6 @@ namespace StageTourLauncher
                 UseShellExecute = false
             };
 
-            // Doorstop reads this switch and skips BepInEx, so the game runs vanilla.
             if (!modded) info.Environment["DOORSTOP_DISABLE"] = "TRUE";
 
             Process.Start(info);
@@ -198,7 +196,6 @@ namespace StageTourLauncher
         }
     }
 
-    /// <summary>Runs the bundled converter for Clone Hero / YARG song folders and Rock Band .con packages.</summary>
     public static class ConverterData
     {
         public sealed class TrackInfo
@@ -532,7 +529,6 @@ namespace StageTourLauncher
         public static string DefaultInstrumentsFolder(string root) =>
             Path.Combine(root, "Mods", "Instruments");
 
-        /// <summary>Finds the GHWTDE DATA\MODS folder in Documents, if present.</summary>
         public static string FindGhwtdeModFolder()
         {
             var docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
@@ -706,7 +702,6 @@ namespace StageTourLauncher
         }
     }
 
-    /// <summary>Installs BepInEx and the Mod Kit plugin into the game folder.</summary>
     public static class Installer
     {
         public const string BepInExUrl =
@@ -766,7 +761,6 @@ namespace StageTourLauncher
         }
     }
 
-    /// <summary>Checks the website for a newer installer and downloads it.</summary>
     public static class Updater
     {
         public const string DefaultBaseUrl = "https://stde.freebuff.site";
@@ -985,7 +979,6 @@ namespace StageTourLauncher
         }
     }
 
-    /// <summary>Reads the game's input dump and writes Mods\controls\bindings.json.</summary>
     public static class ControlsData
     {
         public class Binding
@@ -999,7 +992,6 @@ namespace StageTourLauncher
 
         public static string DumpFile(string root) => Path.Combine(root, "Mods", "controls", "PlayerActions.json");
 
-        /// <summary>Keyboard action per map, taken from the game's dump. Null when the dump is missing.</summary>
         public static List<Binding> Load(string root)
         {
             var dump = DumpFile(root);
@@ -1056,7 +1048,6 @@ namespace StageTourLauncher
             }
             catch
             {
-                // A broken file must not stop the launcher.
             }
             return result;
         }
@@ -1113,7 +1104,6 @@ namespace StageTourLauncher
             return sb.ToString().TrimEnd();
         }
 
-        /// <summary>Windows key to Unity Input System path, or null when the key cannot be mapped.</summary>
         public static string ToKeyPath(Keys key)
         {
             if (key >= Keys.A && key <= Keys.Z) return "<Keyboard>/" + char.ToLowerInvariant((char)('A' + (key - Keys.A)));

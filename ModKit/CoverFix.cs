@@ -16,12 +16,6 @@ using UnityEngine.UI;
 
 namespace StageTourModKit
 {
-    /// <summary>
-    /// Makes the music library show the NF cover for The Search. The cover is a
-    /// SDF (or a RawImage on some builds). The game can overwrite the texture
-    /// after the row is selected, so this class keeps the right texture on the
-    /// object that draws the large card.
-    /// </summary>
     public static class CoverFix
     {
         internal static readonly ManualLogSource Log =
@@ -44,8 +38,6 @@ namespace StageTourModKit
             _installed = true;
             try
             {
-                // The chart already carries the 512x512 NF art, so do not
-                // replace the native art loader with the smaller 300x300 PNG.
                 PatchLibrary(harmony);
                 PatchSdfSetter(harmony);
 
@@ -183,7 +175,6 @@ namespace StageTourModKit
             catch (Exception ex) { Log.LogWarning("patch SDF.texture failed: " + ex.Message); }
         }
 
-        /// <summary>The game sets the default texture after selection. Put ours back.</summary>
         private static void SdfTexturePostfix(SDF __instance)
         {
             try
@@ -236,8 +227,6 @@ namespace StageTourModKit
                 LooksLikeCard(ScreenRect(_target.rectTransform)))
                 return _target;
 
-            // A missing target is normal: the card can be drawn by a 3D TV
-            // renderer, not by a UI Graphic. Do not scan every frame.
             if (_target == null && Time.unscaledTime < _scanAt) return null;
             _scanAt = Time.unscaledTime + 2f;
 
@@ -284,7 +273,6 @@ namespace StageTourModKit
             return best;
         }
 
-        /// <summary>True only for a large card on the right side of the menu.</summary>
         private static bool LooksLikeCard(Rect rect)
         {
             var xMin = Mathf.Min(rect.xMin, rect.xMax);
@@ -298,11 +286,6 @@ namespace StageTourModKit
             return aspect >= 0.8f && aspect <= 1.4f;
         }
 
-        /// <summary>
-        /// Only replace a cover texture that is missing or is the Stage Tour
-        /// default. A texture with any other name is left alone, because the
-        /// native chart art may already be the correct NF cover.
-        /// </summary>
         private static bool ShouldForce(Graphic graphic)
         {
             try
@@ -318,7 +301,6 @@ namespace StageTourModKit
             catch { return false; }
         }
 
-        /// <summary>Logs the texture that the native card already uses, once.</summary>
         internal static void LogNativeOnce(MusicLibrary library)
         {
             if (_nativeLogged) return;
@@ -389,8 +371,6 @@ namespace StageTourModKit
                     image.sprite = GetSprite(texture);
                 }
 
-                //The cover may use any texture property name. Set the common ones
-                //on the per-renderer material only, so other UI is not touched.
                 try
                 {
                     var material = graphic.materialForRendering;
@@ -453,8 +433,6 @@ namespace StageTourModKit
                     Log.LogInfo("cover overlay created at " + card.width.ToString("0") + "x" + card.height.ToString("0"));
                 }
 
-                // Parent the overlay to the canvas root, not to the card. The
-                // card uses FlexLayout, which can move a child out of place.
                 var canvas = target.canvas;
                 if (canvas == null) { HideOverlay(); return; }
                 var canvasRect = canvas.transform as RectTransform;
@@ -612,7 +590,6 @@ namespace StageTourModKit
         }
     }
 
-    /// <summary>Keeps the selected cover correct and logs what object draws it.</summary>
     public class CoverFixBehaviour : MonoBehaviour
     {
         public CoverFixBehaviour(IntPtr ptr) : base(ptr) { }

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Export note-level data from every decrypted STSG chart to JSON.
 
 Each chart has up to five instrument tracks (guitar, rhythm, drums, four-lane

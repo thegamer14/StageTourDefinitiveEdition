@@ -31,11 +31,6 @@ using UnityEngine.InputSystem;
 
 namespace StageTourModKit
 {
-    /// <summary>
-    /// Does the whole custom song check without any user input:
-    /// fixes the labels, jumps the library to the entry, writes the visible
-    /// list and a small result file that an outside script can read.
-    /// </summary>
     public class AutoCheck : MonoBehaviour
     {
         public AutoCheck(IntPtr ptr) : base(ptr) { }
@@ -114,13 +109,6 @@ namespace StageTourModKit
         private SongEntry _fallbackEntry;
         private Player _fallbackPlayer;
 
-        /// <summary>
-        /// Starts the selected song once, when Mods/play_test.txt exists.
-        /// Uses the active music library and the real player, not the library
-        /// prefabs that Resources also returns. Retries while the player or the
-        /// entry is not ready yet, and logs the active panel menus so the run
-        /// log shows if the modifier screen was reached.
-        /// </summary>
         private static string PlaySongId
         {
             get
@@ -169,13 +157,10 @@ namespace StageTourModKit
             {
                 if (_playAttempts == 1 || _playAttempts % 15 == 0)
                     Log.LogWarning("PLAY TEST: no local player is ready yet (try " + _playAttempts + ")");
-                // Quickplay can create the player when the song starts. Do not
-                // block the start forever if the menu has no player yet.
                 if (_playAttempts < 6) return;
             }
             if (player == null && !_playerAdded)
             {
-                // Add the main profile once, so the difficulty panel can start.
                 _playerAdded = true;
                 try
                 {
@@ -233,9 +218,6 @@ namespace StageTourModKit
             catch (Exception ex) { Log.LogWarning("PLAY TEST: library scan failed: " + ex.Message); }
             if (chosen == null)
             {
-                // The game can leave the library page before PlayTest runs
-                // (for example after a local player joins and the stage or
-                // difficulty screen opens). Continue the flow from there.
                 if (FindActiveDifficulty() != null || FindActiveStage() != null)
                 {
                     _played = true;
@@ -257,9 +239,6 @@ namespace StageTourModKit
                 _fallbackEntry = entry;
                 _fallbackPlayer = player;
 
-                // The menu play button uses PlayCurrentSongSelection. If that
-                // path still throws, start the same song through PlayOrAddSong
-                // with the first real local player.
                 try
                 {
                     Log.LogInfo("PLAY TEST: calling PlayCurrentSongSelection on " + PathOf(chosen.transform));
@@ -290,7 +269,6 @@ namespace StageTourModKit
             }
         }
 
-        /// <summary>Writes the active panel menu names whenever they change.</summary>
         private void WatchPlayScreens()
         {
             if (!_played) return;
@@ -323,10 +301,6 @@ namespace StageTourModKit
             catch (Exception ex) { Log.LogWarning("PLAY TEST: panel scan failed: " + ex.Message); }
         }
 
-        /// <summary>
-        /// If the menu play call returned but no panel opened, try the direct
-        /// song start once. A real difficulty or modifier panel cancels this.
-        /// </summary>
         private void TryDelayedFallback(string panels)
         {
             if (_fallbackTried || _stageAdvanced || _modifiersOpened || _readyCalled) return;
@@ -344,7 +318,6 @@ namespace StageTourModKit
             catch (Exception ex) { Log.LogWarning("PLAY TEST: fallback start failed: " + ex); }
         }
 
-        /// <summary>Logs the moment the modifier screen is active.</summary>
         private void CheckModifierPanel()
         {
             if (_modifierSeen) return;
@@ -366,10 +339,6 @@ namespace StageTourModKit
             catch (Exception ex) { Log.LogWarning("PLAY TEST: modifier scan failed: " + ex.Message); }
         }
 
-        /// <summary>
-        /// Walks the quickplay screens without a controller: stage selection,
-        /// then the difficulty panel, then its modifier modal, then start.
-        /// </summary>
         private void AdvancePlayFlow()
         {
             if (!_played) return;
@@ -391,8 +360,6 @@ namespace StageTourModKit
                 Log.LogInfo("FLOW: screens " + state);
             }
 
-            // If the game returns to stage selection after a failed start,
-            // clear the one-shot latches and try the flow again.
             if (stage != null && difficulty == null && modifier == null &&
                 _stageAdvanced && Time.unscaledTime > _stageAt + 3f && _flowRetries < 3)
             {
@@ -428,7 +395,6 @@ namespace StageTourModKit
                     var submitted = false;
                     try { if (player != null) submitted = row.OnSubmit(player); }
                     catch (Exception ex) { Log.LogWarning("FLOW: StageListRow.OnSubmit failed: " + ex.Message); }
-                    // With no local player, go straight to the stage callback.
                     Log.LogInfo("FLOW: StageListRow.OnSubmit=" + submitted);
                     if (!submitted)
                     {
@@ -449,9 +415,6 @@ namespace StageTourModKit
                 _lastDifficultyAt = Time.unscaledTime;
                 if (_difficultyAt == 0f) _difficultyAt = Time.unscaledTime;
 
-                // Once the modifier modal has been seen, start the song even
-                // if the modal closed again. Ready is the difficulty panel's
-                // start call.
                 if (_modifierWasSeen && !_readyCalled)
                 {
                     TryReady(difficulty);
@@ -470,7 +433,6 @@ namespace StageTourModKit
                     }
                     catch (Exception ex) { Log.LogWarning("FLOW: SelectModifiers failed: " + ex); }
                 }
-                // If the modal never appears, start anyway after 2 s.
                 if (_modifiersOpened && !_modifierWasSeen && !_readyCalled &&
                     Time.unscaledTime > _modifierAt + 2f)
                     TryReady(difficulty);
@@ -501,9 +463,6 @@ namespace StageTourModKit
                         catch (Exception ex) { Log.LogWarning("FLOW: modifier screenshot failed: " + ex.Message); }
                     }
                 }
-                // Close the modal first. Its close callback applies the
-                // modifier choices; Ready is called when the difficulty panel
-                // is active again. Never call Ready while the modal is open.
                 if (!_modifierClosed)
                 {
                     _modifierClosed = true;
@@ -517,10 +476,6 @@ namespace StageTourModKit
             }
         }
 
-        /// <summary>
-        /// The difficulty page reads the song from MenuStateManager. Put the
-        /// selected The Search entry there before the stage pushes that page.
-        /// </summary>
         private static void SetGameplaySong(StageSelection stage, VenueIndex venue)
         {
             try
@@ -547,25 +502,17 @@ namespace StageTourModKit
             Log.LogInfo("FLOW: calling Ready on the difficulty panel to start the song");
             try
             {
-                // Do not call Ready: it starts a second load. The loading
-                // manager below is the one real start path.
                 _readyCalled = true;
                 Log.LogInfo("FLOW: Ready returned");
                 StartGameOnDifficultySelect();
             }
             catch (Exception ex)
             {
-                // Keep the flag clear, so the next 1 s tick can try again.
                 _readyCalled = false;
                 Log.LogWarning("FLOW: Ready failed: " + ex);
             }
         }
 
-        /// <summary>
-        /// The difficulty panel only confirms the choices. The scene component
-        /// DifficultySelect owns the real scene load. Call it directly, so the
-        /// song starts even when the panel has no ready callback.
-        /// </summary>
         private void StartGameOnDifficultySelect()
         {
             try
@@ -653,9 +600,6 @@ namespace StageTourModKit
                         catch (Exception ex) { Log.LogWarning("FLOW: CanReadyWithSelectedInstrument failed: " + ex.Message); }
                     }
                     Log.LogInfo("FLOW: DifficultySelect exiting before start = " + select._exiting);
-                    // Use the game's own start path when the flag exists. It
-                    // builds the full loading routine list and sets the
-                    // loading flags that the manual call below does not set.
                     if (File.Exists(Path.Combine(Paths.GameRootPath, "Mods", "native_start.txt")))
                     {
                         try
@@ -667,8 +611,6 @@ namespace StageTourModKit
                         catch (Exception ex) { Log.LogWarning("FLOW: DifficultySelect.StartGame failed: " + ex); }
                         return;
                     }
-                    // Start once, through the loading manager. Calling the
-                    // panel start methods too runs a second load and loses it.
                     try
                     {
                         var state = select._menuStateManager;
@@ -830,7 +772,6 @@ namespace StageTourModKit
             }
         }
 
-        /// <summary>Renames the entry again if the menus reset it.</summary>
         private void FixEntry()
         {
             var cache = GlobalVariables.Songs?.Cache;
@@ -841,8 +782,6 @@ namespace StageTourModKit
 
             if (NativePac.Active)
             {
-                // The package manifest already holds the song metadata and the
-                // node already points at the package files. Do not rewrite them.
                 CustomSongData.Ready = true;
                 return;
             }
@@ -857,7 +796,6 @@ namespace StageTourModKit
 
         private bool _censusDone;
 
-        /// <summary>Writes every song that has a node, and says if it has a list row.</summary>
         private void DumpCensus()
         {
             if (_censusDone) return;
@@ -894,7 +832,6 @@ namespace StageTourModKit
             catch (Exception ex) { Log.LogWarning("census failed: " + ex.Message); }
         }
 
-        /// <summary>Loads one vanilla song through the native path, as a check.</summary>
         private void ProbeVanillaLoad()
         {
             if (!_loadProbe || _loadProbeDone) return;
@@ -911,7 +848,6 @@ namespace StageTourModKit
             catch (Exception ex) { Log.LogWarning("LOAD PROBE failed: " + ex); }
         }
 
-        /// <summary>Writes the names of the visible screens and buttons, for diagnosis.</summary>
         private void DumpScene()
         {
             if (Time.unscaledTime < _sceneNext) return;
@@ -961,7 +897,6 @@ namespace StageTourModKit
             catch { }
         }
 
-        /// <summary>Writes what the section lists hold, for diagnosis.</summary>
         private void DumpSections()
         {
             if (Time.unscaledTime < _sectionsNext) return;
@@ -1067,7 +1002,6 @@ namespace StageTourModKit
             return text.ToString();
         }
 
-        /// <summary>Rebuilds the menu song list while it does not show the song yet.</summary>
         private void RefreshLibrary()
         {
             if (_refreshes >= 15 || _lastIndex >= 0 || !CustomSongData.Ready) return;
@@ -1095,7 +1029,6 @@ namespace StageTourModKit
             }
         }
 
-        /// <summary>Writes the song cache in title order, so the entry position is known.</summary>
         private void DumpCache()
         {
             if (_cacheDumped) return;
@@ -1119,7 +1052,6 @@ namespace StageTourModKit
                 var found = -1;
                 for (var i = 0; i < rows.Count; i++)
                     if (rows[i].Contains(CustomSongData.Id)) { found = i; break; }
-                // The entry can come later than the first cache read. Wait for it.
                 if (found < 0) return;
 
                 File.WriteAllText(Path.Combine(Paths.GameRootPath, "Mods", "songcache.txt"), string.Join("\n", rows));
@@ -1132,25 +1064,17 @@ namespace StageTourModKit
             catch (Exception ex) { Log.LogWarning("cache dump failed: " + ex.Message); }
         }
 
-        /// <summary>Opens the song library, so no click is needed.</summary>
         private float _libraryNext;
 
         private void OpenLibrary()
         {
             if (_libraryOpened || _libraryTries >= 400) return;
             if (_rounds < 8) return;
-            // Do not burn all attempts in the first few frames while the
-            // title screen and menu are still loading.
             if (Time.unscaledTime < _libraryNext) return;
             _libraryNext = Time.unscaledTime + 0.5f;
 
-            // Do not open the library before the song cache has the songs.
-            // An early push gives an empty page and the game never fills it.
-            // This wait must not use the open-attempt budget.
             var readySongs = 0;
             try { readySongs = GlobalVariables.Songs?.Cache?.SongsByID?.Count ?? 0; } catch { }
-            // Opening the library is what starts the song cache load. Wait a
-            // short time for a fast cache, then open anyway and refresh later.
             if (readySongs < 50 && _cacheWaits < 20)
             {
                 _cacheWaits++;
@@ -1166,7 +1090,6 @@ namespace StageTourModKit
             {
                 if (_libraryTries == 60) DumpMenuMethods();
 
-                // The menu state manager owns the music library page. Ask it to open.
                 var states = Resources.FindObjectsOfTypeAll(Il2CppType.Of<MenuStateManager>());
                 if (_libraryTries == 1)
                     Log.LogInfo("auto check: menu state objects = " + (states == null ? 0 : states.Length));
@@ -1196,7 +1119,6 @@ namespace StageTourModKit
                 var count = menus == null ? 0 : menus.Length;
                 if (count == 0)
                 {
-                    // The game can sit on a title screen. Press Continue to reach the menu.
                     if (_continuePresses < 3 && Time.unscaledTime >= _continueNext && PressContinue())
                     {
                         _continuePresses++;
@@ -1217,7 +1139,6 @@ namespace StageTourModKit
                     }
                 }
 
-                // Also try the library component itself.
                 var libraries = Resources.FindObjectsOfTypeAll(Il2CppType.Of<MusicLibrary>());
                 if (libraries != null)
                 {
@@ -1235,7 +1156,6 @@ namespace StageTourModKit
             }
         }
 
-        /// <summary>Presses the title screen Continue button.</summary>
         private bool PressContinue()
         {
             try
@@ -1257,7 +1177,6 @@ namespace StageTourModKit
             return false;
         }
 
-        /// <summary>Calls the first library opening method that exists on a menu object.</summary>
         private bool TryOpen(Il2CppObjectBase target)
         {
             var names = new[] { "OpenQuickplay", "OpenMusicLibrary", "GoToMusicLibrary",
@@ -1283,7 +1202,6 @@ namespace StageTourModKit
             return false;
         }
 
-        /// <summary>Writes the method names of the menu types, for diagnosis.</summary>
         private void DumpMenuMethods()
         {
             if (_dumpedMethods) return;
@@ -1309,7 +1227,6 @@ namespace StageTourModKit
             catch (Exception ex) { Log.LogWarning("method dump failed: " + ex.Message); }
         }
 
-        /// <summary>Runs only the chart parser. It never opens a menu.</summary>
         private void RunChartOnly()
         {
             if (_chartOnlyDone) return;
@@ -1347,7 +1264,6 @@ namespace StageTourModKit
             catch (Exception ex) { Log.LogWarning("AUTOCHECK CHART ONLY failed: " + ex); }
         }
 
-        /// <summary>Opens the main menu and Quickplay, then stops. For layout checks.</summary>
         private void RunMenuTest()
         {
             if (_menuAt <= 0f) _menuAt = Time.unscaledTime;
@@ -1481,7 +1397,6 @@ namespace StageTourModKit
                    " vocals=" + vocals;
         }
 
-        /// <summary>Parses the custom chart once and reports every track.</summary>
         private void SelfTestChart()
         {
             if (_chartTested) return;
@@ -1505,7 +1420,6 @@ namespace StageTourModKit
 
 
 
-        /// <summary>Forces the label on every list item of the entry and jumps to it.</summary>
         private void FixItems(out int items, out int labels, out int index)
         {
             items = 0;
@@ -1576,7 +1490,6 @@ namespace StageTourModKit
             catch (Exception ex) { Log.LogWarning("list scan failed: " + ex.Message); }
         }
 
-        /// <summary>Writes the labels of the list items that exist now.</summary>
         private void DumpVisibleList()
         {
             try
@@ -1609,7 +1522,6 @@ namespace StageTourModKit
             catch (Exception ex) { Log.LogWarning("list dump failed: " + ex.Message); }
         }
 
-        /// <summary>Writes the result file. Called every round; only writes on change.</summary>
         private void Report()
         {
             int items = 0, labels = 0, index = -1;
@@ -1620,8 +1532,6 @@ namespace StageTourModKit
                 _okIndex = index;
                 PlayTest();
             }
-            // Once the row was found, keep reporting OK while the library is
-            // closed for gameplay (the list objects are gone then).
             var shownIndex = index >= 0 ? index : _okIndex;
 
             string state;

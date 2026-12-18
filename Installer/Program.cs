@@ -149,7 +149,6 @@ namespace StageTourSetup
                 }
                 catch (ArgumentException)
                 {
-                    // The launcher already closed.
                 }
                 catch (Exception ex)
                 {
@@ -371,7 +370,6 @@ namespace StageTourSetup
             catch { return false; }
         }
 
-        /// <summary>Start an elevated copy of Setup. Returns the elevated exit code, or -1 when UAC failed.</summary>
         public static int RelaunchElevated(string target, bool silent, bool shortcut, bool launch, bool notify = false)
         {
             var args = new StringBuilder();
@@ -573,7 +571,6 @@ namespace StageTourSetup
             }
             catch
             {
-                // A shortcut is optional. Do not stop the install for it.
             }
         }
     }

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Make the Stage Tour Definitive Edition logo assets from the source image.
 
 Source: Installer/logo-source.webp (1254x1254, transparent background).
@@ -18,7 +17,6 @@ ROOT = os.path.abspath(os.path.join(HERE, '..'))
 SOURCE = os.path.join(HERE, 'logo-source.webp')
 ASSETS = os.path.join(ROOT, 'Website', 'public', 'assets')
 
-# The subtitle bar ("DEFINITIVE EDITION") starts below the main emblem.
 EMBLEM_BOTTOM = 1086
 ICO_SIZES = [(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
 
@@ -42,14 +40,12 @@ def main():
     if height <= EMBLEM_BOTTOM:
         raise SystemExit('unexpected logo source size')
 
-    # Full logo with a small transparent margin.
     full = crop_alpha(source)
     full = add_padding(full, round(max(full.size) * 0.025))
     full.thumbnail((720, 720), Image.LANCZOS)
     os.makedirs(ASSETS, exist_ok=True)
     full.save(os.path.join(ASSETS, 'logo.webp'), 'WEBP', quality=92, method=6)
 
-    # Emblem only, centred on a square canvas for icons.
     emblem = crop_alpha(source.crop((0, 0, width, EMBLEM_BOTTOM)))
     pad = round(max(emblem.size) * 0.03)
     emblem = add_padding(emblem, pad)

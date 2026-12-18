@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Decrypt Rock Band encrypted MOGG audio for the converter.
 
 Supported MOGG versions are 0x0B (Rock Band 1 / old C3 customs), 0x0C and
@@ -27,7 +26,6 @@ MOGG_HV_KEYS = {
     0x10: bytes.fromhex('021a83f397e9d4b80674146b304c0091'),
 }
 
-# 12 hidden 32-byte keys; versions 0x0C to 0x10 pick one of indices 6 to 11.
 HIDDEN_KEYS = (
     bytes.fromhex('7f955b9d94ba12f1d75a67d9164528dd615555af2391d60a3a428118b4f7f304'),
     bytes.fromhex('78965d9292b047ac8f5b6ddc1c417eda6a5553af20c8dc0a6643dd1cb2a5a40c'),
@@ -45,7 +43,6 @@ HIDDEN_KEYS = (
 TRANSFORM = bytes.fromhex(
     '39a2bf537d881d033538a3804524eeca256da5c265a99473e574eb54e5953f1c')
 
-# One round of the key reveal shuffle, repeated 14 times.
 SHUFFLE_PAIRS = (
     (19, 2), (22, 1), (23, 6), (26, 5), (27, 10), (30, 9), (31, 14), (2, 13),
     (3, 18), (6, 17), (7, 22), (10, 21), (11, 26), (14, 25), (15, 30), (18, 29),
@@ -316,8 +313,6 @@ def derive_key(version, header, key_start):
         raise MoggError('unsupported MOGG version 0x%02X' % version)
     if key_start + 72 > len(header):
         raise MoggError('truncated MOGG key block')
-    # Bytes at key_start+16.. are the 56-byte structure: magic_a at +16,
-    # magic_b at +24, encrypted key mask at +48, key index at +64.
     file_key = _aes_ecb_decrypt_block(hv_key, bytes(header[key_start + 48:key_start + 64]))
     magic_a = _u32le(header, key_start + 16)
     magic_b = _u32le(header, key_start + 24)

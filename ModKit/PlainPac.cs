@@ -11,16 +11,9 @@ using RebirthClient.Common.Song;
 
 namespace StageTourModKit
 {
-    /// <summary>
-    /// The game decrypts every package file with its own cipher. For the song
-    /// chart, the song bank and the plain JSON manifest, the decrypt call is
-    /// turned into a copy of the plain input. All other calls run normally.
-    /// </summary>
     public static class PlainPac
     {
         public const string HostId = "tut_D_B_1-Single_Pads";
-        // 0 disables the manifest pass-through. The game decrypts and checks
-        // the vanilla manifest itself; only the chart and bank are plain.
         public const int ManifestLength = 0;
         public static readonly string CopyPath = Path.Combine(Paths.GameRootPath, "Mods", "songs_plain.pac");
         public static bool Ready;
@@ -56,20 +49,15 @@ namespace StageTourModKit
         public static long DecryptBankLenHits => _block == IntPtr.Zero ? 0 : Marshal.ReadInt64(_block, 1064);
         public static long DecryptLastLength => _block == IntPtr.Zero ? 0 : Marshal.ReadInt64(_block, 1072);
 
-        // The chart sits in the appended area of songs_plain.pac. The audio
-        // position is the host row's own pair. The fresh hook serves our small
-        // bank at that position.
         public static readonly long BankPosition = CustomSongData.AudioPosition;
         public const long ChartPosition = 3032719360L;
 
-        /// <summary>Allows the fresh hook to answer reads at the host pair.</summary>
         public static void SetBankArmed(bool armed)
         {
             if (_freshBlock == IntPtr.Zero) return;
             Marshal.WriteInt64(_freshBlock, 2168, armed ? 1 : 0);
         }
 
-        /// <summary>Allows the read hook to answer the host bank stream.</summary>
         public static void SetReadArmed(bool armed)
         {
             if (_readBlock == IntPtr.Zero) return;
@@ -116,7 +104,6 @@ namespace StageTourModKit
                     return;
                 }
                 var chart = ReadHash(CustomSongData.StsgPath);
-                // The audio loader still asks for the host bank hash.
                 var bank = Convert.FromHexString("73E016154D895D96ACA2D12FA9E72C5F");
                 if (chart == null || bank == null)
                 {
@@ -192,17 +179,6 @@ namespace StageTourModKit
             return true;
         }
 
-        /// <summary>
-        /// Builds the jump block. Salt pairs select the chart or the bank, and a
-        /// JSON start selects the manifest. The manifest path reports the JSON
-        /// length, the other paths report the input length.
-        /// </summary>
-        /// <summary>
-        /// DecryptFresh reads the package stream and returns a new decrypted buffer.
-        /// The hook saves the caller return address, lets the original body run,
-        /// then copies the plain FSB5 bank into that buffer before the caller sees it.
-        /// Its first 21 bytes end on an instruction boundary, so this is safe.
-        /// </summary>
         private static void InstallFresh(IntPtr module)
         {
             try
@@ -213,14 +189,10 @@ namespace StageTourModKit
                 var bankData = File.ReadAllBytes(CustomSongData.BankPath);
                 var chartFile = File.ReadAllBytes(CustomSongData.StsgPath);
                 if (chartFile.Length < 4 || chartFile[0] != (byte)'S') { Log.LogWarning("chart file missing for fresh hook"); return; }
-                // The game reads the host chart at a fixed cipher length. Our
-                // fresh copy is sized to the chart, so the caller can read it.
                 var chartData = chartFile;
                 var chartPtr = calloc((UIntPtr)1, (UIntPtr)chartData.Length);
                 if (chartPtr == IntPtr.Zero) { Log.LogWarning("chart buffer allocation failed"); return; }
                 Marshal.Copy(chartData, 0, chartPtr, chartData.Length);
-                // Use the same UCRT heap as AssetLoading.dll (it imports calloc),
-                // so the game can free the buffer if it wants to.
                 var bankPtr = calloc((UIntPtr)1, (UIntPtr)bankData.Length);
                 if (bankPtr == IntPtr.Zero) { Log.LogWarning("bank buffer allocation failed"); return; }
                 Marshal.Copy(bankData, 0, bankPtr, bankData.Length);
@@ -240,127 +212,112 @@ namespace StageTourModKit
                 void StoreRdx(long offset) { Mov10(block.ToInt64() + offset); B(0x49, 0x89, 0x12); }
                 void StoreR8(long offset)
                 {
-                    // Zero-extend r8d, so a later 64-bit read shows only the length.
                     Mov10(block.ToInt64() + offset);
-                    B(0x44, 0x89, 0xC0); // mov eax, r8d
-                    B(0x49, 0x89, 0x02); // mov [r10], rax
+                    B(0x44, 0x89, 0xC0);
+                    B(0x49, 0x89, 0x02);
                 }
-                // Every call: count it and keep the last arguments for the log.
                 Inc(1040);
                 StoreRdx(2120);
                 StoreR8(2128);
 
-                // Return the custom chart for our appended chart position only.
-                // Do not touch the host's cached chart: a changed host chart
-                // hides the whole library.
-                B(0x81, 0xFA); code.AddRange(BitConverter.GetBytes(unchecked((int)ChartPosition))); // cmp edx, chartPos
-                B(0x75, 0); var jneChart = code.Count - 1;                              // jne bank path
-                Inc(2184);                                                              // chart hits
-                B(0xE9); var jmpChartReturn = code.Count; B(0, 0, 0, 0);                // jmp chart return
+                B(0x81, 0xFA); code.AddRange(BitConverter.GetBytes(unchecked((int)ChartPosition)));
+                B(0x75, 0); var jneChart = code.Count - 1;
+                Inc(2184);
+                B(0xE9); var jmpChartReturn = code.Count; B(0, 0, 0, 0);
                 var chartDone = code.Count;
                 code[jneChart] = (byte)(sbyte)(chartDone - (jneChart + 1));
 
-                // Serve our bank only while our song is loading. Other songs
-                // keep their own bytes.
-                Mov10(block.ToInt64() + 2168); B(0x49, 0x83, 0x3A, 0x00);             // cmp qword [r10], 0
-                B(0x0F, 0x84); var jeDisarmed = code.Count; B(0, 0, 0, 0);              // je normal
-                Inc(2176);                                                              // armed bank calls
+                Mov10(block.ToInt64() + 2168); B(0x49, 0x83, 0x3A, 0x00);
+                B(0x0F, 0x84); var jeDisarmed = code.Count; B(0, 0, 0, 0);
+                Inc(2176);
 
-                // Exact bank position: the audio file starts here in songs_plain.pac.
-                B(0x81, 0xFA); code.AddRange(BitConverter.GetBytes(unchecked((int)BankPosition))); // cmp edx, bankPos
-                B(0x0F, 0x84); var jePos = code.Count; B(0, 0, 0, 0);                  // je position hit
+                B(0x81, 0xFA); code.AddRange(BitConverter.GetBytes(unchecked((int)BankPosition)));
+                B(0x0F, 0x84); var jePos = code.Count; B(0, 0, 0, 0);
 
-                // Position anywhere inside the bank, for chunked reads.
-                B(0x89, 0xD0);                                                          // mov eax, edx
-                B(0x2D); code.AddRange(BitConverter.GetBytes(unchecked((int)BankPosition))); // sub eax, bankPos
-                B(0x3D); code.AddRange(BitConverter.GetBytes(bankLen));                 // cmp eax, bankLen
-                B(0x0F, 0x83); var jaeLen = code.Count; B(0, 0, 0, 0);                  // jae length check
-                Inc(2136);                                                              // position hits
-                B(0x49, 0x89, 0xD3);                                                    // mov r11, rdx
-                Mov10(BankPosition);                                                    // mov r10, bankPos
-                B(0x4D, 0x29, 0xD3);                                                    // sub r11, r10
-                B(0xE9); var jmpReturn = code.Count; B(0, 0, 0, 0);                     // jmp return path
+                B(0x89, 0xD0);
+                B(0x2D); code.AddRange(BitConverter.GetBytes(unchecked((int)BankPosition)));
+                B(0x3D); code.AddRange(BitConverter.GetBytes(bankLen));
+                B(0x0F, 0x83); var jaeLen = code.Count; B(0, 0, 0, 0);
+                Inc(2136);
+                B(0x49, 0x89, 0xD3);
+                Mov10(BankPosition);
+                B(0x4D, 0x29, 0xD3);
+                B(0xE9); var jmpReturn = code.Count; B(0, 0, 0, 0);
 
-                // Length match: accept plain length, plain - 16 and plain + 16.
                 var lengthAt = code.Count;
-                B(0x41, 0x81, 0xF8); code.AddRange(BitConverter.GetBytes(bankLen - 16));// cmp r8d, bankLen-16
-                B(0x0F, 0x82); var jbNormal = code.Count; B(0, 0, 0, 0);                // jb normal
-                B(0x41, 0x81, 0xF8); code.AddRange(BitConverter.GetBytes(bankLen + 16));// cmp r8d, bankLen+16
-                B(0x0F, 0x87); var jaNormal = code.Count; B(0, 0, 0, 0);                // ja normal
-                Inc(2192);                                                              // bank length hits
-                B(0x45, 0x31, 0xDB);                                                    // xor r11d, r11d
+                B(0x41, 0x81, 0xF8); code.AddRange(BitConverter.GetBytes(bankLen - 16));
+                B(0x0F, 0x82); var jbNormal = code.Count; B(0, 0, 0, 0);
+                B(0x41, 0x81, 0xF8); code.AddRange(BitConverter.GetBytes(bankLen + 16));
+                B(0x0F, 0x87); var jaNormal = code.Count; B(0, 0, 0, 0);
+                Inc(2192);
+                B(0x45, 0x31, 0xDB);
 
                 var returnAt = code.Count;
-                Inc(2112);                                                              // accepted bank calls
-                Mov10(block.ToInt64() + 2144); B(0x49, 0xC7, 0x02, 1, 0, 0, 0);        // started = 1
+                Inc(2112);
+                Mov10(block.ToInt64() + 2144); B(0x49, 0xC7, 0x02, 1, 0, 0, 0);
                 StoreRdx(2152);
                 StoreR8(2160);
-                Mov10(block.ToInt64() + 2168); B(0x49, 0xC7, 0x02, 0, 0, 0, 0);        // clear the arm
+                Mov10(block.ToInt64() + 2168); B(0x49, 0xC7, 0x02, 0, 0, 0, 0);
 
-                // Output length = min(r8d, bankLen - offset); 0 means the rest.
-                B(0x41, 0xBA); code.AddRange(BitConverter.GetBytes(bankLen));           // mov r10d, bankLen
-                B(0x45, 0x29, 0xDA);                                                    // sub r10d, r11d
-                B(0x45, 0x85, 0xC0);                                                    // test r8d, r8d
-                B(0x74, 0x07);                                                          // jz use remaining
-                B(0x45, 0x39, 0xD0);                                                    // cmp r8d, r10d
-                B(0x45, 0x0F, 0x42, 0xD0);                                              // cmovb r10d, r8d
-                B(0x4D, 0x85, 0xC9);                                                    // test r9, r9
-                B(0x74, 0x03);                                                          // jz skip length
-                B(0x45, 0x89, 0x11);                                                    // mov [r9], r10d
-                Mov10(block.ToInt64() + 2104); B(0x49, 0x8B, 0x02);                    // mov rax, [block+2104]
-                B(0x4C, 0x01, 0xD8);                                                    // add rax, r11
-                B(0xC3);                                                                // ret
+                B(0x41, 0xBA); code.AddRange(BitConverter.GetBytes(bankLen));
+                B(0x45, 0x29, 0xDA);
+                B(0x45, 0x85, 0xC0);
+                B(0x74, 0x07);
+                B(0x45, 0x39, 0xD0);
+                B(0x45, 0x0F, 0x42, 0xD0);
+                B(0x4D, 0x85, 0xC9);
+                B(0x74, 0x03);
+                B(0x45, 0x89, 0x11);
+                Mov10(block.ToInt64() + 2104); B(0x49, 0x8B, 0x02);
+                B(0x4C, 0x01, 0xD8);
+                B(0xC3);
 
-                // Exact-position hit jumps here too; r11 is already 0 for that path.
                 var posAt = code.Count;
-                Inc(2200);                                                              // exact bank position hits
-                B(0x45, 0x31, 0xDB);                                                    // xor r11d, r11d
-                B(0xE9); var jmpReturn2 = code.Count; B(0, 0, 0, 0);                    // jmp return path
+                Inc(2200);
+                B(0x45, 0x31, 0xDB);
+                B(0xE9); var jmpReturn2 = code.Count; B(0, 0, 0, 0);
 
-                // Chart return path: the caller gets a fresh buffer each time,
-                // because the game frees the buffer that DecryptFresh returns.
-                // Returning the same static buffer twice corrupts the heap.
                 var chartAt = code.Count;
-                Inc(2208);                                                              // chart returned
-                B(0x53, 0x57);                                                          // push rbx; push rdi
-                B(0x48, 0x83, 0xEC, 0x28);                                              // sub rsp, 0x28
-                B(0x4C, 0x89, 0xCB);                                                    // mov rbx, r9 (out length)
-                B(0xB9, 1, 0, 0, 0);                                                    // mov ecx, 1
-                B(0xBA); code.AddRange(BitConverter.GetBytes(chartData.Length));        // mov edx, chartLen
-                Mov10(block.ToInt64() + 2224); B(0x49, 0x8B, 0x02);                     // mov rax, [calloc]
-                B(0xFF, 0xD0);                                                          // call rax
-                B(0x48, 0x85, 0xC0);                                                    // test rax, rax
-                B(0x74, 0); var jzAlloc = code.Count - 1;                              // jz alloc fail
-                B(0x48, 0x89, 0xC7);                                                    // mov rdi, rax
-                B(0x48, 0x89, 0xF9);                                                    // mov rcx, rdi
-                Mov10(block.ToInt64() + 2216); B(0x49, 0x8B, 0x12);                     // mov rdx, [template]
-                B(0x41, 0xB8); code.AddRange(BitConverter.GetBytes(chartData.Length));  // mov r8d, chartLen
-                Mov10(block.ToInt64() + 2232); B(0x49, 0x8B, 0x02);                     // mov rax, [copy]
-                B(0xFF, 0xD0);                                                          // call rax
-                B(0x48, 0x89, 0xF8);                                                    // mov rax, rdi
-                B(0x48, 0x85, 0xDB);                                                    // test rbx, rbx
-                B(0x74, 0); var jzNoLen = code.Count - 1;                              // jz skip length
-                B(0xC7, 0x03); code.AddRange(BitConverter.GetBytes(chartData.Length));  // mov dword [rbx], chartLen
+                Inc(2208);
+                B(0x53, 0x57);
+                B(0x48, 0x83, 0xEC, 0x28);
+                B(0x4C, 0x89, 0xCB);
+                B(0xB9, 1, 0, 0, 0);
+                B(0xBA); code.AddRange(BitConverter.GetBytes(chartData.Length));
+                Mov10(block.ToInt64() + 2224); B(0x49, 0x8B, 0x02);
+                B(0xFF, 0xD0);
+                B(0x48, 0x85, 0xC0);
+                B(0x74, 0); var jzAlloc = code.Count - 1;
+                B(0x48, 0x89, 0xC7);
+                B(0x48, 0x89, 0xF9);
+                Mov10(block.ToInt64() + 2216); B(0x49, 0x8B, 0x12);
+                B(0x41, 0xB8); code.AddRange(BitConverter.GetBytes(chartData.Length));
+                Mov10(block.ToInt64() + 2232); B(0x49, 0x8B, 0x02);
+                B(0xFF, 0xD0);
+                B(0x48, 0x89, 0xF8);
+                B(0x48, 0x85, 0xDB);
+                B(0x74, 0); var jzNoLen = code.Count - 1;
+                B(0xC7, 0x03); code.AddRange(BitConverter.GetBytes(chartData.Length));
                 var chartDoneAt = code.Count;
                 code[jzNoLen] = (byte)(sbyte)(chartDoneAt - (jzNoLen + 1));
-                B(0x48, 0x83, 0xC4, 0x28);                                              // add rsp, 0x28
-                B(0x5F, 0x5B);                                                          // pop rdi; pop rbx
-                B(0xC3);                                                                // ret
+                B(0x48, 0x83, 0xC4, 0x28);
+                B(0x5F, 0x5B);
+                B(0xC3);
                 var allocFailAt = code.Count;
                 code[jzAlloc] = (byte)(sbyte)(allocFailAt - (jzAlloc + 1));
-                B(0x31, 0xC0);                                                          // xor eax, eax
-                B(0x48, 0x85, 0xDB);                                                    // test rbx, rbx
-                B(0x74, 0); var jzNoLenFail = code.Count - 1;                         // jz skip length
-                B(0xC7, 0x03, 0, 0, 0, 0);                                              // mov dword [rbx], 0
+                B(0x31, 0xC0);
+                B(0x48, 0x85, 0xDB);
+                B(0x74, 0); var jzNoLenFail = code.Count - 1;
+                B(0xC7, 0x03, 0, 0, 0, 0);
                 var allocFailDone = code.Count;
                 code[jzNoLenFail] = (byte)(sbyte)(allocFailDone - (jzNoLenFail + 1));
-                B(0x48, 0x83, 0xC4, 0x28);                                              // add rsp, 0x28
-                B(0x5F, 0x5B);                                                          // pop rdi; pop rbx
-                B(0xC3);                                                                // ret
+                B(0x48, 0x83, 0xC4, 0x28);
+                B(0x5F, 0x5B);
+                B(0xC3);
 
                 var normal = code.Count;
                 code.AddRange(saved);
-                Mov10(body); B(0x41, 0xFF, 0xE2);                                       // jmp r10
+                Mov10(body); B(0x41, 0xFF, 0xE2);
 
                 void SetJump(int at, int dest)
                 {
@@ -404,7 +361,6 @@ namespace StageTourModKit
                 VirtualProtect(target, (IntPtr)patch.Length, old, out _);
                 FlushInstructionCache(GetModuleHandle(null), target, (IntPtr)patch.Length);
                 _freshBlock = block;
-                // Our song owns the host pair, so the hook can always answer it.
                 SetBankArmed(true);
                 Log.LogInfo("DecryptFresh hook at 0x" + target.ToInt64().ToString("x") +
                             " chart " + chartData.Length + " at " + ChartPosition +
@@ -416,11 +372,6 @@ namespace StageTourModKit
             catch (Exception ex) { Log.LogWarning("fresh hook failed: " + ex.Message); }
         }
 
-        /// <summary>
-        /// ReadReencryption(stream, &position, buffer, size) reads the decrypted
-        /// audio bank for FMOD. A stream with the host bank length gets our
-        /// custom FSB5 bytes, so the game plays the modded song audio.
-        /// </summary>
         private static void InstallReadHook(IntPtr module, IntPtr bankPtr, int bankLen)
         {
             try
@@ -446,79 +397,72 @@ namespace StageTourModKit
                     for (var i = 0; i < 4; i++) code[at + i] = bytes[i];
                 }
 
-                // Stats for every call: lastLen = [rcx+8]; calls++
                 Mov10(block.ToInt64() + 2264);
-                B(0x8B, 0x41, 0x08);                           // mov eax, [rcx+8]
-                B(0x49, 0x89, 0x02);                           // mov [r10], rax
+                B(0x8B, 0x41, 0x08);
+                B(0x49, 0x89, 0x02);
                 Mov10(block.ToInt64() + 2256);
-                B(0x49, 0xFF, 0x02);                           // inc qword [r10]
+                B(0x49, 0xFF, 0x02);
 
-                // Only serve while The Search is the selected song.
                 Mov10(block.ToInt64() + 2272);
-                B(0x49, 0x83, 0x3A, 0x00);                    // cmp qword [r10], 0
+                B(0x49, 0x83, 0x3A, 0x00);
                 B(0x0F, 0x84, 0, 0, 0, 0);
                 var jeUnarmed = code.Count - 4;
 
-                // The stream length is the cipher length minus its 16 byte prefix.
-                B(0x3D); code.AddRange(BitConverter.GetBytes(bankLen - 16)); // cmp eax, bankLen-16
+                B(0x3D); code.AddRange(BitConverter.GetBytes(bankLen - 16));
                 B(0x0F, 0x84, 0, 0, 0, 0);
                 var jeCustom = code.Count - 4;
 
-                // Normal stream: restore the original prologue and continue.
                 var normalAt = code.Count;
                 code.AddRange(saved);
                 Mov10(target.ToInt64() + saved.Length);
                 B(0x41, 0xFF, 0xE2);
 
-                // Custom host bank stream.
                 var customAt = code.Count;
                 Rel32(jeUnarmed, normalAt);
                 Rel32(jeCustom, customAt);
-                B(0x41, 0x54, 0x41, 0x55);                    // push r12; push r13
-                B(0x48, 0x83, 0xEC, 0x28);                    // sub rsp, 0x28
-                B(0x49, 0x89, 0xD4);                          // mov r12, rdx (position pointer)
-                B(0x44, 0x8B, 0x12);                          // mov r10d, [rdx] (position)
-                B(0x41, 0x81, 0xFA);                          // cmp r10d, bankLen
+                B(0x41, 0x54, 0x41, 0x55);
+                B(0x48, 0x83, 0xEC, 0x28);
+                B(0x49, 0x89, 0xD4);
+                B(0x44, 0x8B, 0x12);
+                B(0x41, 0x81, 0xFA);
                 code.AddRange(BitConverter.GetBytes(bankLen));
                 B(0x0F, 0x83, 0, 0, 0, 0);
                 var jaeZero = code.Count - 4;
-                B(0x41, 0xBB);                                // mov r11d, bankLen
+                B(0x41, 0xBB);
                 code.AddRange(BitConverter.GetBytes(bankLen));
-                B(0x45, 0x29, 0xD3);                          // sub r11d, r10d (remaining)
-                B(0x45, 0x89, 0xCD);                          // mov r13d, r9d (size)
-                B(0x45, 0x39, 0xDD);                          // cmp r13d, r11d
-                B(0x45, 0x0F, 0x47, 0xEB);                    // cmova r13d, r11d (count = min)
-                B(0x45, 0x85, 0xED);                          // test r13d, r13d
+                B(0x45, 0x29, 0xD3);
+                B(0x45, 0x89, 0xCD);
+                B(0x45, 0x39, 0xDD);
+                B(0x45, 0x0F, 0x47, 0xEB);
+                B(0x45, 0x85, 0xED);
                 B(0x0F, 0x84, 0, 0, 0, 0);
                 var jzZero = code.Count - 4;
 
-                // memcpy(buffer, bankPtr + position, count)
-                B(0x45, 0x8B, 0x1C, 0x24);                    // mov r11d, [r12] (position)
+                B(0x45, 0x8B, 0x1C, 0x24);
                 Mov10(block.ToInt64() + 2104);
-                B(0x49, 0x8B, 0x02);                          // mov rax, [bankPtr]
-                B(0x4C, 0x01, 0xD8);                          // add rax, r11
-                B(0x48, 0x89, 0xC2);                          // mov rdx, rax (source)
-                B(0x4C, 0x89, 0xC1);                          // mov rcx, r8 (destination)
-                B(0x45, 0x89, 0xE8);                          // mov r8d, r13d (length)
+                B(0x49, 0x8B, 0x02);
+                B(0x4C, 0x01, 0xD8);
+                B(0x48, 0x89, 0xC2);
+                B(0x4C, 0x89, 0xC1);
+                B(0x45, 0x89, 0xE8);
                 Mov10(block.ToInt64() + 2232);
-                B(0x49, 0x8B, 0x02);                          // mov rax, [copy]
-                B(0xFF, 0xD0);                                // call rax
+                B(0x49, 0x8B, 0x02);
+                B(0xFF, 0xD0);
 
-                // stats: hits++, bytes += count
                 Mov10(block.ToInt64() + 2240);
-                B(0x49, 0xFF, 0x02);                          // inc qword [r10]
+                B(0x49, 0xFF, 0x02);
                 Mov10(block.ToInt64() + 2248);
-                B(0x4D, 0x01, 0x2A);                          // add [r10], r13
-                B(0x45, 0x01, 0x2C, 0x24);                    // add [r12], r13d (position += count)
-                B(0x44, 0x89, 0xE8);                          // mov eax, r13d (return count)
-                B(0x48, 0x83, 0xC4, 0x28);                    // add rsp, 0x28
-                B(0x41, 0x5D, 0x41, 0x5C);                    // pop r13; pop r12
-                B(0xC3);                                      // ret
+                B(0x4D, 0x01, 0x2A);
+                B(0x45, 0x01, 0x2C, 0x24);
+                B(0x44, 0x89, 0xE8);
+                B(0x48, 0x83, 0xC4, 0x28);
+                B(0x41, 0x5D, 0x41, 0x5C);
+                B(0xC3);
 
                 var zeroAt = code.Count;
                 Rel32(jaeZero, zeroAt);
                 Rel32(jzZero, zeroAt);
-                B(0x31, 0xC0);                                // xor eax, eax
+                B(0x31, 0xC0);
                 B(0x48, 0x83, 0xC4, 0x28);
                 B(0x41, 0x5D, 0x41, 0x5C);
                 B(0xC3);
@@ -552,7 +496,6 @@ namespace StageTourModKit
         private static Timer _freshWatch;
         private static string _watchedFresh = "";
 
-        /// <summary>Writes the native arguments as they change, so one run tells us the truth.</summary>
         private static void StartFreshWatch()
         {
             _freshWatch = new Timer(FreshWatchTick, null, 1000, 1000);
@@ -626,97 +569,88 @@ namespace StageTourModKit
 
             var bankLen = bankLength;
             int jbSalt, jaSalt;
-            // Count every Decrypt call and keep the last cipher length.
-            MovR10((ulong)(blockAt + 1080)); B(0x49, 0xFF, 0x02); // calls
-            B(0x89, 0xD0);                                       // mov eax, edx
-            MovR10((ulong)(blockAt + 1072)); B(0x49, 0x89, 0x02); // last length
+            MovR10((ulong)(blockAt + 1080)); B(0x49, 0xFF, 0x02);
+            B(0x89, 0xD0);
+            MovR10((ulong)(blockAt + 1072)); B(0x49, 0x89, 0x02);
 
-            // The host audio pair has a unique cipher length. The package holds
-            // the plain FSB, so report the plain length and let the caller use it.
-            B(0x81, 0xFA); c.AddRange(BitConverter.GetBytes(bankLen - 16)); // cmp edx, bankLen-16
-            jbSalt = c.Count; B(0x0F, 0x82, 0, 0, 0, 0);                   // jb salt path
-            B(0x81, 0xFA); c.AddRange(BitConverter.GetBytes(bankLen + 16)); // cmp edx, bankLen+16
-            jaSalt = c.Count; B(0x0F, 0x87, 0, 0, 0, 0);                   // ja salt path
-            MovR10((ulong)(blockAt + 1064)); B(0x49, 0xFF, 0x02);           // bank length hits
-            B(0x41, 0xC7, 0x00); c.AddRange(BitConverter.GetBytes(bankLen)); // mov dword [r8], bankLen
-            B(0xB8, 0x01, 0x00, 0x00, 0x00);                     // mov eax, 1
-            B(0xC3);                                             // ret
+            B(0x81, 0xFA); c.AddRange(BitConverter.GetBytes(bankLen - 16));
+            jbSalt = c.Count; B(0x0F, 0x82, 0, 0, 0, 0);
+            B(0x81, 0xFA); c.AddRange(BitConverter.GetBytes(bankLen + 16));
+            jaSalt = c.Count; B(0x0F, 0x87, 0, 0, 0, 0);
+            MovR10((ulong)(blockAt + 1064)); B(0x49, 0xFF, 0x02);
+            B(0x41, 0xC7, 0x00); c.AddRange(BitConverter.GetBytes(bankLen));
+            B(0xB8, 0x01, 0x00, 0x00, 0x00);
+            B(0xC3);
             var saltEntry = Here();
             saltJumps.Add((jbSalt, saltEntry));
             saltJumps.Add((jaSalt, saltEntry));
 
-            B(0x4D, 0x85, 0xC9);                 // test r9, r9
+            B(0x4D, 0x85, 0xC9);
             var jeDefault = Here();
-            Jump(0x84, 0);                       // je default
+            Jump(0x84, 0);
 
-            MovR10(0);                           // mov r10, calls counter
+            MovR10(0);
             longs.Add((Here() - 8, 1024, true, 0));
-            B(0x49, 0xFF, 0x02);                 // inc [r10]
+            B(0x49, 0xFF, 0x02);
 
-            MovRax(0);                           // chart first half
+            MovRax(0);
             longs.Add((Here() - 8, 0, false, 0));
-            B(0x49, 0x39, 0x01);                 // cmp [r9], rax
+            B(0x49, 0x39, 0x01);
             var jne1 = Here(); Jump(0x75, 0);
-            MovRax(0);                           // chart second half
+            MovRax(0);
             longs.Add((Here() - 8, 8, false, 0));
-            B(0x49, 0x39, 0x41, 0x08);           // cmp [r9+8], rax
+            B(0x49, 0x39, 0x41, 0x08);
             var jeSalt1 = Here(); Jump(0x84, 0);
 
             var bankAt = Here();
-            MovRax(0);                           // bank first half
+            MovRax(0);
             longs.Add((Here() - 8, 0, false, 1));
             B(0x49, 0x39, 0x01);
             var jne2 = Here(); Jump(0x75, 0);
-            MovRax(0);                           // bank second half
+            MovRax(0);
             longs.Add((Here() - 8, 8, false, 1));
             B(0x49, 0x39, 0x41, 0x08);
             var jeSalt2 = Here(); Jump(0x84, 0);
 
             var braceAt = Here();
-            // The manifest call is the only one with this exact length. The
-            // buffer can hold a small header before the JSON, so do not test
-            // the first bytes.
-            B(0x81, 0xFA);                       // cmp edx, ManifestLength
+            B(0x81, 0xFA);
             c.AddRange(BitConverter.GetBytes(ManifestLength));
             var jne3 = Here(); Jump(0x85, 0);
             var jne4 = jne3;
 
-            // manifest path
-            MovR10(0);                           // mov r10, match counter
+            MovR10(0);
             longs.Add((Here() - 8, 1032, true, 0));
-            B(0x49, 0xFF, 0x02);                 // inc [r10]
-            B(0x41, 0xC7, 0x00);                 // mov dword [r8], ManifestLength
+            B(0x49, 0xFF, 0x02);
+            B(0x41, 0xC7, 0x00);
             c.AddRange(BitConverter.GetBytes(ManifestLength));
-            B(0xB8, 0x01, 0x00, 0x00, 0x00);     // mov eax, 1
-            B(0xC3);                             // ret
+            B(0xB8, 0x01, 0x00, 0x00, 0x00);
+            B(0xC3);
             var manifestEnd = Here();
 
-            // chart and bank path
             var saltPath = Here();
             MovR10(0);
             longs.Add((Here() - 8, 1032, true, 0));
-            B(0x49, 0xFF, 0x02);                 // inc [r10]
-            B(0x41, 0x89, 0x10);                 // mov [r8], edx
-            B(0xB8, 0x01, 0x00, 0x00, 0x00);     // mov eax, 1
-            B(0xC3);                             // ret
+            B(0x49, 0xFF, 0x02);
+            B(0x41, 0x89, 0x10);
+            B(0xB8, 0x01, 0x00, 0x00, 0x00);
+            B(0xC3);
 
-            // Count a salt match by file, then use the same pass-through path.
             var chartHit = Here();
-            MovR10((ulong)(blockAt + 1048)); B(0x49, 0xFF, 0x02); // chart hits
+            MovR10((ulong)(blockAt + 1048)); B(0x49, 0xFF, 0x02);
             B(0xE9); var chartBack = c.Count; c.AddRange(BitConverter.GetBytes(saltPath - (chartBack + 4)));
             var bankHit = Here();
-            MovR10((ulong)(blockAt + 1056)); B(0x49, 0xFF, 0x02); // bank hits
+            MovR10((ulong)(blockAt + 1056)); B(0x49, 0xFF, 0x02);
             B(0xE9); var bankBack = c.Count; c.AddRange(BitConverter.GetBytes(saltPath - (bankBack + 4)));
 
             var defaultPath = Here();
             var defaultImm = Here() + 2;
-            MovRax(0);                           // mov rax, prologue
-            B(0xFF, 0xE0);                       // jmp rax
+            MovRax(0);
+            B(0xFF, 0xE0);
 
             var prologueAt = Here();
             B(Prologue);
-            MovRax((ulong)(target + 22));        // continuation after the patch
-            B(0xFF, 0xE0);                       // jmp rax
+            MovRax((ulong)(target + 22));
+            B(0xFF, 0xE0);
 
             var code = c.ToArray();
             foreach (var (at, dest, op) in jumps)
@@ -733,7 +667,6 @@ namespace StageTourModKit
                     BitConverter.GetBytes(rel).CopyTo(code, at + 2);
                 }
             }
-            // resolve the placeholders now that all labels are known
             void SetJump(int at, int dest)
             {
                 var rel = dest - (at + 6);

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Dump one loaded module of a running 64-bit process, read-only.
 
 Usage: python dump_module.py <process.exe> <module.dll> <out.bin>

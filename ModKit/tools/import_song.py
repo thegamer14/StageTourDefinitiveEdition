@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Import a Clone Hero / YARG song folder or Rock Band .con into a package.
 
 The folder holds a chart (notes.chart, notes.mid or song.mid), optional
@@ -189,8 +188,6 @@ def make_placeholder_album(path, title, artist):
     image.save(path, 'PNG')
 
 
-# Genre tags used by the shipped song catalog. The game's library filter
-# drops entries whose genre list has no known tag.
 GAME_GENRES = [
     'Alt', 'Blues', 'Doom', 'Emo', 'Funk', 'Glam', 'Grunge', 'Hard Rock',
     'Harsh Vox', 'Heavy Metal', 'Hip Hop', 'Indie', 'Industrial', 'Jazz',

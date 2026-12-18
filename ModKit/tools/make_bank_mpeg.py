@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build a small FSB5 MPEG bank that fits the host tutorial pair.
 
 The host song owns (2970705920, 1321904). Its bank has two streams,
@@ -133,8 +132,6 @@ def main():
 
     headers = bytearray()
     for samples_count, off in zip(samples, offsets):
-        # bits 0 extra=0, 1-4 rate, 5-6 channels (1 = stereo), 7+ offset/32,
-        # 34+ sample count.
         value = (samples_count << 34) | (1 << 5) | (RATE_INDEX << 1) | ((off // 32) << 7)
         headers += struct.pack("<Q", value)
 

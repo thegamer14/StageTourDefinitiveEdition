@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build Mods/songs_custom.pac: a valid STAGE TOUR package with custom tracks.
 
 The output keeps the 128-song table layout. Custom tracks replace hidden
@@ -367,7 +366,7 @@ def load_existing(out, ctx, allow_missing=True):
     if count != len(ctx['template_obj'].get('Songs', {})):
         raise SystemExit('package song count %d does not match %d: %s' %
                          (count, len(ctx['template_obj'].get('Songs', {})), out))
-    parse_table(table_raw)  # checks trailing bytes
+    parse_table(table_raw)
     rel_by_id = {}
     off = 4
     for _ in range(count):
@@ -855,7 +854,6 @@ def import_packages(out, sources, manifest_path=None, data_dir=None, pac=None):
                                 'reason': 'already in the package'})
                 continue
             used = {t['host'] for t in existing}
-            # Keep the original tutorial slot when it is free and allowed.
             target = None
             if (src_track['host'] in ctx['tutorial_ids'] and
                     src_track['host'] not in used):

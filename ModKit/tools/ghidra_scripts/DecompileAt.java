@@ -1,6 +1,3 @@
-// Decompiles functions in a Ghidra program by RVA.
-// Usage: -postScript DecompileAt.java 4adcc80 4ab4d70:1
-// Each argument is <rva>[:<callee-depth>]. Depth 1 also prints direct callees.
 import ghidra.app.script.GhidraScript;
 import ghidra.app.decompiler.DecompInterface;
 import ghidra.app.decompiler.DecompileOptions;

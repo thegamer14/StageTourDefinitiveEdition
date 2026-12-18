@@ -369,7 +369,6 @@ def main():
         tracks.append({"offset": t["offset"], "chain": chain, "lanes": lanes,
                        "prefix": prefix, "payload": payload})
 
-    # A chart file with one five-fret track can only be the guitar.
     five_tracks = [t for t in tracks if t["prefix"] is not None]
     lone_five = len(five_tracks) == 1
 

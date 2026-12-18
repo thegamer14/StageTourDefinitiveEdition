@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check whether AssetLoading.Decrypt is symmetric.
 
 If decrypt(cipher) == plain and decrypt(plain) == cipher, the mod can place an

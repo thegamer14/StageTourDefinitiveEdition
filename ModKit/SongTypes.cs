@@ -13,7 +13,6 @@ using UnityEngine;
 
 namespace StageTourModKit
 {
-    /// <summary>Writes the shape of the song data types, to plan a new song entry.</summary>
     public class SongTypesProbe : MonoBehaviour
     {
         public SongTypesProbe(IntPtr ptr) : base(ptr) { }

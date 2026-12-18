@@ -8,12 +8,6 @@ using UnityEngine;
 
 namespace StageTourModKit
 {
-    /// <summary>
-    /// Logs the gameplay audio state for the custom song, so a broken bank is
-    /// easy to find. Do not Harmony-patch BankSongAudio.Load: its
-    /// CancellationToken value type makes Harmony box a null value and crash in
-    /// il2cpp_value_box, even with an empty prefix.
-    /// </summary>
     public static class AudioFlow
     {
         internal static readonly ManualLogSource Log =
@@ -44,7 +38,6 @@ namespace StageTourModKit
         internal static bool AudioPlaying;
         internal static long BankHandles;
 
-        /// <summary>Short playback state for the auto check report.</summary>
         internal static string PlaybackState()
         {
             if (!Seen) return "idle";
@@ -53,7 +46,6 @@ namespace StageTourModKit
             return "started";
         }
 
-        /// <summary>Number of stem handles FMOD opened for the last load.</summary>
         internal static long Handles()
         {
             try
@@ -73,7 +65,6 @@ namespace StageTourModKit
 
     }
 
-    /// <summary>Writes one line when the gameplay audio state changes.</summary>
     public class AudioFlowBehaviour : MonoBehaviour
     {
         public AudioFlowBehaviour(IntPtr ptr) : base(ptr) { }

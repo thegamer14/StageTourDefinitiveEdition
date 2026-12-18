@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Split a decrypted song bank into its FSB5 stems (WAV).
 
 Usage: python extract_stems.py <song id or .fsb path> [output folder]

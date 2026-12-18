@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Decrypt every STAGE TOUR chart and song bank from songs.pac.
 
 The keys come from the plaintext song table, the node id hashes dumped by the

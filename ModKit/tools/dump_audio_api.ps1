@@ -1,5 +1,3 @@
-# Lists the audio types in the IL2CPP interop assembly, so the audio load
-# routine and the song node fields can be read without the game running.
 param(
     [string]$Assembly = "BepInEx/interop/*.dll",
     [string]$Out = "Mods/dump/audio_api.txt"

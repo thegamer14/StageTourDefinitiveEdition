@@ -12,9 +12,6 @@ using UnityEngine.InputSystem;
 
 namespace StageTourModKit
 {
-    /// <summary>
-    /// Stage Tour content-mod loader plus a controls config layer.
-    /// </summary>
     [BepInPlugin(Guid, "Stage Tour Mod Kit", "0.4.0")]
     public class ModKitPlugin : BasePlugin
     {
@@ -115,9 +112,6 @@ namespace StageTourModKit
                         var rsi = Marshal.ReadInt64(context, 168);
                         var rdi = Marshal.ReadInt64(context, 176);
                         var r8 = Marshal.ReadInt64(context, 184);
-                        // Log only the first fault. CLR fail-fast follows for
-                        // corrupted-state exceptions, so this is the only look
-                        // at the real fault address.
                         if (code == 0xC0000005 || code == 0xC0000409 || code == 0x80000003)
                         {
                             _vehLogged = true;
@@ -139,14 +133,9 @@ namespace StageTourModKit
                             lines.Add("fault=" + DescribeAddress(address.ToInt64()));
                             lines.Add("rip=" + DescribeAddress(rip));
                             var path = Path.Combine(Paths.GameRootPath, "Mods", "veh.txt");
-                            // Write the registers first, so a later read cannot
-                            // lose them.
                             File.WriteAllLines(path, lines);
                             try
                             {
-                                // In il2cpp_value_box rbx is the Il2CppClass and
-                                // rsi is the data pointer. Use ReadProcessMemory
-                                // so a bad pointer cannot fault inside the handler.
                                 var namePtr = ReadQword(rbx + 8);
                                 var className = ReadAnsi(namePtr, 128);
                                 var nsPtr = ReadQword(rbx + 16);
@@ -170,7 +159,7 @@ namespace StageTourModKit
                 }
             }
             catch { }
-            return 0; // EXCEPTION_CONTINUE_SEARCH
+            return 0;
         }
 
         public override void Load()
@@ -218,15 +207,16 @@ namespace StageTourModKit
 
             Log.LogInfo("Mod Kit ready. Content folders were created under " + modsRoot);
 
-            // Temporary isolation test: do not touch the game at all.
             if (File.Exists(Path.Combine(modsRoot, "only_scan.txt"))) return;
 
-            // Install this first so a controls failure cannot skip it.
             try { LipSyncFix.Install(new HarmonyLib.Harmony("stagetour.lipsync")); }
             catch (Exception ex) { Log.LogWarning("lip sync patch failed: " + ex.Message); }
 
             try { InstrumentPort.Install(); }
             catch (Exception ex) { Log.LogWarning("instrument port failed: " + ex.Message); }
+
+            try { CharacterPort.Install(); }
+            catch (Exception ex) { Log.LogWarning("character port failed: " + ex.Message); }
 
             try
             {
@@ -239,15 +229,11 @@ namespace StageTourModKit
                     host.AddComponent<ControlsWatcher>();
                 }
 
-                // Song dump component is disabled for the stable test build.
 
-                // The address probe is not needed for normal play.
 
                 var nativePac = NativePac.IsRequested();
                 if (nativePac)
                 {
-                    // A full custom package loads through the game's own loader.
-                    // No decrypt hook, node patch or metadata rewrite is needed.
                     NativePac.Install(new HarmonyLib.Harmony("stagetour.nativepac"));
                     AudioFlow.Install();
                 }
@@ -273,8 +259,6 @@ namespace StageTourModKit
                     Log.LogInfo("song type probe started");
                 }
 
-                // The auto check is opt-in. It must not take over the menu on a
-                // normal launch. Create autocheck_on.txt or menu_test.txt to run it.
                 var autoOn = File.Exists(Path.Combine(modsRoot, "autocheck_on.txt")) ||
                              File.Exists(Path.Combine(modsRoot, "menu_test.txt"));
                 if (autoOn && !File.Exists(Path.Combine(modsRoot, "auto_off.txt")))
@@ -329,10 +313,6 @@ namespace StageTourModKit
         public string Description { get; set; }
     }
 
-    /// <summary>
-    /// Keeps Mods\controls\PlayerActions.json in sync with the live input asset,
-    /// and applies Mods\controls\bindings.json as Input System binding overrides.
-    /// </summary>
     public class ControlsWatcher : MonoBehaviour
     {
         private const float Interval = 0.4f;
@@ -356,10 +336,6 @@ namespace StageTourModKit
                 var bindingsPath = Path.Combine(controlsDir, "bindings.json");
                 string bindingsJson = File.Exists(bindingsPath) ? File.ReadAllText(bindingsPath) : null;
 
-                // The game has several copies of PlayerActions: the default set,
-                // one per local player, and temporary copies. They share the same
-                // name, so keep state per asset instance and include the live ones
-                // from InputManager directly.
                 var assets = new List<InputActionAsset>();
                 var seen = new HashSet<int>();
                 CollectActiveAssets(assets, seen);
@@ -381,9 +357,6 @@ namespace StageTourModKit
                         state = new AssetState();
                         _states[id] = state;
 
-                        // Write the binding layout once per unique layout, so the
-                        // launcher can list every action without us rewriting a
-                        // 300 KB file every tick.
                         try
                         {
                             var json = asset.ToJson();
@@ -475,7 +448,6 @@ namespace StageTourModKit
             }
             catch
             {
-                // InputManager is not ready during the first frames.
             }
         }
 
@@ -523,10 +495,6 @@ namespace StageTourModKit
             return entry.Index >= 0 && entry.Index < bindings.Count ? entry.Index : -1;
         }
 
-        /// <summary>
-        /// Turns { "MapName": { "ActionName": "&lt;Keyboard&gt;/key" } } into the
-        /// Input System overrides and applies them to the live asset.
-        /// </summary>
         private static void ApplyOverrides(InputActionAsset asset, AssetState state, Dictionary<string, OverrideEntry> desired, bool log)
         {
             var applied = 0;
@@ -598,17 +566,13 @@ namespace StageTourModKit
                     var action = asset.FindAction(mapProperty.Name + "/" + actionProperty.Name);
                     if (action == null) continue;
 
-                    // Override every keyboard binding for this action, including
-                    // the alternate keys in the default scheme and the KeyJam
-                    // scheme. Otherwise an old key stays live and can fire a
-                    // second action (for example Enter on Menu/Green).
                     var bindings = action.bindings;
                     for (var i = 0; i < bindings.Count; i++)
                     {
                         var binding = bindings[i];
                         var oldPath = binding.path;
                         if (string.IsNullOrEmpty(oldPath) || !oldPath.StartsWith("<Keyboard>", StringComparison.Ordinal)) continue;
-                        if (newPath == oldPath) continue; // base key: no override wanted
+                        if (newPath == oldPath) continue;
 
                         result.Add(new OverrideEntry
                         {

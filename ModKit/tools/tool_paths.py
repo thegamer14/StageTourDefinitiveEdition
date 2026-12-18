@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Shared paths for the converter, in source form or frozen exe form."""
 import os
 import shutil

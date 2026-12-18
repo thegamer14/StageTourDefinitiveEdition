@@ -29,6 +29,16 @@ The project uses `BepInEx.Unity.IL2CPP` 6.0.0-be.793 from the BepInEx NuGet feed
 Game and Unity classes are in `BepInEx\interop\*.dll`; add them as references.
 On a game update, BepInEx rebuilds `BepInEx\interop` on the next start.
 
+## Characters
+
+`CharacterPort.cs` loads character packs from `Mods\Characters`. Each pack
+clones the EldricVeyne carrier character, adds it to the game's cosmetics
+list and swaps the spawned rig body and head meshes with the pack model.
+A pack with only a body or only a head hides the carrier mesh for the other
+slot. Packs come from `ModKit\tools\convert_character.py` (GHWTDE character
+mods) or `ModKit\tools\import_character.py` (any skinned or static glTF/GLB/OBJ
+model, auto-rigged). See `ModKit\tools\README.md`.
+
 ## Remove all mods
 
 Delete `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version`, `dotnet\`,

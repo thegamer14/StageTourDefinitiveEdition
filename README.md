@@ -27,8 +27,8 @@ This scan covers `StageTourModLauncher.exe`, not the installer wrapper. The inst
 | --- | --- |
 | `Launcher/` | C# source for `StageTourModLauncher.exe` (Windows Forms, .NET 8): Play with mods, Play without mods, Convert track, Convert instruments, Mod folders, Controls and updates |
 | `Installer/` | C# source for `StageTourDefinitiveEdition-Setup.exe`, payload build script (`build.py`), converter build script and logo assets |
-| `ModKit/` | C# source for the BepInEx 6 IL2CPP plugin (`StageTourModKit.dll`): custom tracks, ported instrument packs (models, textures, A-Z lists, drum placement), controls, lip sync and flow fixes |
-| `ModKit/tools/` | Python track and GHWTDE instrument converter scripts, chart/audio helpers, build notes and third-party notices |
+| `ModKit/` | C# source for the BepInEx 6 IL2CPP plugin (`StageTourModKit.dll`): custom tracks, ported instrument packs (models, textures, A-Z lists, drum placement), character packs (models, textures, single-slot packs), controls, lip sync and flow fixes |
+| `ModKit/tools/` | Python track, GHWTDE instrument and character converter scripts, the universal character importer (`import_character.py`, auto-rig for glTF/GLB/OBJ), Ghidra rig decompiler script, chart/audio helpers, build notes and third-party notices |
 | `Website/` | Public website: static HTML/CSS/JS in `public/`, Worker entrypoint and local preview server |
 | `StageTourDefinitiveEdition-README.txt` | Player readme installed with the mod pack |
 
