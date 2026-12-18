@@ -1,6 +1,3 @@
-// Stage Tour Definitive Edition — site worker.
-// Serves the static site, plus /download from the FILES R2 bucket.
-
 const INSTALLER_KEY = 'StageTourDefinitiveEdition-Setup.exe';
 const INSTALLER_NAME = 'StageTourDefinitiveEdition-Setup.exe';
 
@@ -53,8 +50,6 @@ export default {
 
       const headers = downloadHeaders(object, object.size);
 
-      // Support a simple single-range request, so a paused download can resume
-      // and HEAD probes work without sending the file body twice.
       const range = request.headers.get('range');
       if (range) {
         const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());

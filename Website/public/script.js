@@ -4,7 +4,6 @@
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
 
-  // Mobile navigation.
   const header = $('.site-header');
   const toggle = $('.nav-toggle');
   const nav = $('#site-nav');
@@ -30,17 +29,14 @@
     });
   }
 
-  // Subtle header shadow after scrolling.
   const onScroll = () => {
     if (header) header.classList.toggle('scrolled', window.scrollY > 12);
   };
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
-  // Footer year.
   $$('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
 
-  // Download metadata from version.json.
   const formatSize = (meta) => {
     if (meta && Number.isFinite(meta.bytes)) {
       const mb = meta.bytes / (1024 * 1024);
@@ -62,9 +58,8 @@
       if (sha) $$('[data-sha]').forEach((el) => { el.textContent = sha; });
       if (meta.filename) $$('a[data-download]').forEach((a) => { a.setAttribute('download', meta.filename); });
     })
-    .catch(() => { /* Keep the built-in fallback text. */ });
+    .catch(() => {});
 
-  // Copy a hash or checksum shown on the page.
   const bindCopy = (button, valueEl) => {
     if (!button) return;
     button.addEventListener('click', async () => {
@@ -105,7 +100,6 @@
   bindCopy($('[data-copy]'), $('[data-sha]'));
   bindCopy($('[data-copy-vt]'), $('[data-vt-hash]'));
 
-  // Reveal on scroll. Content stays visible when motion is reduced or JS fails.
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const revealItems = $$('.reveal');
   if (reduceMotion || !('IntersectionObserver' in window)) {

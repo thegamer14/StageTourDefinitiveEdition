@@ -1,7 +1,3 @@
-// Local preview server for the Stage Tour Definitive Edition site.
-// Serves Website/public and fakes the /download route from Installer/dist.
-// Usage: node Website/dev-server.mjs   (PORT=8787 by default)
-
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -94,7 +90,6 @@ const server = http.createServer((req, res) => {
 
   let rel = decodeURIComponent(url.pathname);
   if (rel === '/') rel = '/index.html';
-  // Match the live site: Cloudflare serves disclaimer.html at /disclaimer.
   if (rel === '/disclaimer' || rel === '/disclaimer/') rel = '/disclaimer.html';
   const target = path.resolve(root, `.${rel}`);
   if (!target.startsWith(root + path.sep) && target !== root) {
