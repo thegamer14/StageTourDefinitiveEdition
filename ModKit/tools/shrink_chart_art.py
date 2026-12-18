@@ -1,11 +1,3 @@
-"""Replace the PNG art inside an STSG chart and shift the chart blocks.
-
-The game caches the host chart with a fixed read length. A large embedded
-cover makes our chart larger than that buffer, so use a small cover here.
-The menu cover is separate and keeps its full size.
-
-Usage: python shrink_chart_art.py <chart.stsg> <art.png>
-"""
 import os
 import struct
 import sys

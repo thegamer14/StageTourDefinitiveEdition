@@ -1,28 +1,3 @@
-"""Encrypt and decrypt STAGE TOUR package files (songs.pac format).
-
-This is the recovered cipher from AssetLoading.dll.
-
-Song file (chart or audio):
-  file_md5 = MD5(plain file)
-  id_hash  = node id hash (16 bytes)
-  asset    = the song's album-art PNG
-  pb_salt  = file_md5 XOR id_hash
-  IV       = id_hash
-
-Manifest (mask is null in the native call):
-  file_md5 = MD5(plain manifest)
-  pb_salt  = file_md5
-  IV       = MANIFEST_IV (package-level id hash)
-  asset    = default package art (the 447895-byte PNG, MD5 from header[8:24])
-
-Key:
-  offset = (sum(pb_salt) * (len(asset) - 1024)) >> 12
-  slice  = asset[offset:offset+1024]
-  W = nibble_swap(FIXED8) + nibble_swap(SHA256(slice)) + FIXED32
-      + nibble_swap(MAGIC_LE || VERSION_LE)
-  password = W.hex().upper().encode('ascii')
-  key = PBKDF2-HMAC-SHA256(password, pb_salt, 10000, 32)[:16]
-"""
 import hashlib
 import json
 import re
@@ -44,7 +19,6 @@ def nibble_swap(data):
 
 
 def derive_key(pb_salt, asset, iv):
-    """Return the 16-byte AES key for this pb_salt and asset."""
     offset = (sum(pb_salt) * (len(asset) - 1024)) >> 12
     piece = asset[offset:offset + 1024]
     if len(piece) != 1024:
@@ -67,7 +41,6 @@ def decrypt_song(cipher, file_md5, id_hash, asset):
 
 
 def encrypt_song(plain, id_hash, asset):
-    """Return (file_md5, cipher) for a plain chart or audio bank."""
     file_md5 = hashlib.md5(plain).digest()
     pb_salt = bytes(a ^ b for a, b in zip(file_md5, id_hash))
     key = derive_key(pb_salt, asset, id_hash)
@@ -83,7 +56,6 @@ def manifest_key(plain_md5, asset):
 
 
 def encrypt_manifest(plain, asset):
-    """Return (plain_md5, cipher) for the plain manifest bytes."""
     plain_md5 = hashlib.md5(plain).digest()
     key = manifest_key(plain_md5, asset)
     pad = 16 - (len(plain) % 16)
@@ -103,10 +75,6 @@ def decrypt_manifest(cipher, plain_md5, asset):
 
 
 def find_block(raw, song_id):
-    """Return (start, end) byte offsets of a song's {...} object in manifest text.
-
-    Accepts JSON-escaped keys too (the template writes '+' as '\\u002B').
-    """
     key = ('"%s": {' % song_id).encode('utf-8')
     start = raw.find(key)
     if start < 0:

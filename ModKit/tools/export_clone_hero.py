@@ -1,32 +1,3 @@
-"""Build clean Clone Hero / YARG folders from the decrypted STSG charts and stems.
-
-Each folder gets notes.mid, song.ini, album.png, both icon images, the full
-song mix (song.ogg) and the four instrument stems (guitar, bass, drums,
-vocals).
-
-Star power phrases are read from the six metadata lists at the start of each
-five-fret track (the `Powers` list, in microseconds) and written as MIDI note
-116, which Clone Hero and YARG read as star power.
-
-The game's vocal track becomes `PART VOCALS`: a lyric text event and a pitch
-note for every point on the pitch curve, note 105 for each phrase, and note
-116 for each vocal star power phrase. Pitch 0 is an unpitched talkie note.
-Vocal notes that touch the next note are shortened by a 1/64 note to leave a
-small gap.
-
-Drums use Pro Drums: main notes 96-100 and tom markers 110-112. Each hit note
-is a 1/64 note long. Drum fills are the game's Activations spans, written on
-all five fill lanes 120-124. A fill ends at the last drum note inside its
-span when the raw activation end has no note (early crash).
-
-The charter in song.ini comes from manifest Chart.Author.  The Search uses the
-charter in its source ini file.
-
-Difficulty ratings come from the manifest Difficulty Expert values, rounded to
-the nearest whole number.  The Search uses the diff values in its source ini
-file.  Every song.ini sets icon = stagetour and
-loading_phrase = Brought to you by Pteryla.
-"""
 from bisect import bisect_right
 import glob
 import json
@@ -78,7 +49,6 @@ def vlq(value):
 
 
 def tempo_map(tracks):
-    """Read the tempo track: u32 count, then (varint tickDelta, int32 usec)."""
     for track in tracks:
         data = track['payload']
         if len(data) < 8:
@@ -157,12 +127,10 @@ def note_events(tempo, difficulties, channel, mapper, limit_us=None):
 
 
 def sp_events(tempo, powers, channel, limit_us=None):
-    """Star power phrases as note 116 on/off events."""
     return span_events(tempo, powers, channel, STAR_POWER_NOTE, limit_us)
 
 
 def span_events(tempo, spans, channel, number, limit_us=None):
-    """Turn (start_us, end_us) spans into note on/off events."""
     events = set()
     for start_us, end_us in spans:
         if limit_us is not None and start_us >= limit_us:
@@ -182,12 +150,6 @@ def lyric_message(text):
 
 
 def vocal_events(tempo, track, limit_us=None):
-    """Build PART VOCALS: lyrics, pitch notes, phrases, talkies and star power.
-
-    The game stores a pitch curve.  Each On point starts a note; a point with
-    no lyric is a pitch change in the same syllable and gets the lyric `+`.
-    Pitch 0 is an unpitched (talkie) note, written as note 60 with `#`.
-    """
     events = set()
     events |= span_events(tempo, [(a, b) for a, b, _ in track.phrases1],
                           0, PHRASE_NOTE, limit_us)
@@ -247,14 +209,6 @@ def five_map(mask, diff):
 
 
 def drum_events(tempo, difficulties, channel, limit_us=None):
-    """Write a Pro Drums track for Clone Hero / YARG.
-
-    Main notes: 96/97/98/99/100 on Expert, one octave lower per difficulty.
-    Yellow, blue and green are cymbals by default.  A pad note also gets
-    tom marker 110, 111 or 112 at the same tick.  Note 101 is not used:
-    it is a 5-lane green note, not a 4-lane drum note.  Every hit note is
-    a 1/64 note long (30 ticks at 480 TPB).
-    """
     events = set()
     markers = set()
     for diff_index, diff in enumerate(DIFFS):
@@ -281,15 +235,6 @@ def drum_events(tempo, difficulties, channel, limit_us=None):
 
 
 def fill_events(tempo, fills, channel, limit_us=None, note_ticks=()):
-    """Write drum fills on MIDI notes 120-124.
-
-    `fills` holds (start_us, end_us) spans from the drum track Activations
-    list.  Clone Hero and YARG read notes 120-124 as the five fill lanes, so
-    each span becomes one note on every lane with the same start and end
-    tick.  If the activation end has no note (an early crash), the fill ends
-    at the last drum note inside the span.  A span with no notes keeps its
-    raw activation end.
-    """
     note_ticks = sorted(set(note_ticks))
     events = set()
     for start_us, end_us in fills:
@@ -330,7 +275,6 @@ def write_midi(path, tempo, tracks):
 
 
 def audio_ready(src, dst):
-    """Skip an existing audio file only when it is newer than its source."""
     return (os.path.exists(dst) and os.path.getsize(dst) > 1000 and
             os.path.getmtime(dst) >= os.path.getmtime(src))
 
@@ -349,12 +293,6 @@ def convert_audio(src, dst, sources=None):
 
 
 def decode_track(payload, index=None):
-    """Return (kind, difficulties, powers, solos, fills) or None.
-
-    Track 6 is the FourLaneDrumTrack.  It has its own prefix and note
-    layout, and its lane mask uses all eight bits.  The old five-fret
-    fallback masked off the blue and green cymbals.
-    """
     if index == 6:
         try:
             prefix, chain = dg.read_drum_track(payload)
@@ -458,14 +396,6 @@ def expert_rating(difficulty, instrument):
 
 
 def expected_diffs(song_id, meta, parts):
-    """Return the song.ini difficulty keys for the exported instrument parts.
-
-    Manifest ratings stay on the game's own scale, so they are only rounded
-    to whole numbers (values above 10 stay above 10).  Only present parts get
-    a key.  Hidden tutorial charts have a fixed placeholder ProDrums rating of
-    5, so they use their Drums rating for diff_drums_real.  diff_band is the
-    highest part rating and is written only for multi-part charts.
-    """
     if song_id == 'nf_thesearch':
         source = {name: ini_int(SEARCH_SOURCE_INI, key)
                   for name, key in SEARCH_DIFF_KEYS.items()}
@@ -720,7 +650,6 @@ def picks(five):
 
 
 def prepare_search():
-    """The Search has its own full chart, built from the supplied song folder."""
     folder = os.path.join(STEMS, 'nf_thesearch')
     if not os.path.isdir(folder) or len([p for p in os.listdir(folder) if p.endswith('.wav')]) < 6:
         return None

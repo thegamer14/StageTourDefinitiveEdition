@@ -1,4 +1,3 @@
-"""Rebuild Mods/dump/song_table.json from the plaintext table in songs.pac."""
 import json
 import os
 import sys

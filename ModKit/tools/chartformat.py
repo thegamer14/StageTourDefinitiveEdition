@@ -1,15 +1,3 @@
-"""Reader for the game's decrypted song data (STSG container).
-
-Layout found from a dumped song:
-  'STSG' | u32 version | u64 headerSize | u64 albumLength | u64 chartOffset
-         | u64 chartLength | i64 extraOffset | u64 extraLength
-  album art (PNG)
-  'STct' | u32 version | u32 ticksPerBeat | u64 chartValue
-  'STtk' | u32 payloadLength | payload   (repeated)
-  extra block ('STlp') after the chart, when extraOffset is not -1.
-Strings inside payloads are 7-bit-encoded length + UTF-8 bytes.
-"""
-
 import struct
 import sys
 import json

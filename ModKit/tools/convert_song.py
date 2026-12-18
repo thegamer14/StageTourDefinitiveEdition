@@ -1,30 +1,3 @@
-"""Convert Clone Hero / YARG song folders and Rock Band .con packages.
-
-The converter reads a chart (notes.chart, notes.mid or song.mid), optional
-song.ini and album art, and the song audio from the folder. YARG stem names
-work: song (background), guitar, rhythm, bass, drums or drums_1..4, vocals or
-vocals_1..2, keys, crowd and count-in. A folder with one audio file uses it
-as the full mix. Rock Band .con packages (CON, LIVE or PIRS) are read too:
-the songs.dta, chart, album art and MOGG audio are extracted (encrypted
-MOGG types 0x0B to 0x10 are decrypted), and every song in the package is
-converted.
-
-Each conversion adds the track to Mods/songs_custom.pac (29 hidden tutorial
-slots in one package). Converting the same Name and Artist again replaces
-that track. Mods/native_pac.txt is set so the game loads the package.
-
-Modes (StageTourConverter.exe, or python convert_song.py from source):
-    StageTourConverter.exe <song folder | song.con> [--out PATH] [--work DIR]
-                           [--fresh] [--host ID] [--no-activate]
-                           [--chart PATH] [--album PATH] [--stems DIR]
-    StageTourConverter.exe --list [--json] [--out PATH]
-    StageTourConverter.exe --remove HOST [--out PATH]
-    StageTourConverter.exe --merge OTHER.pac [OTHER.pac ...] [--out PATH]
-    StageTourConverter.exe --scan-instruments MODS_DIR [--library DIR] [--json]
-    StageTourConverter.exe --convert-instruments MODS_DIR [--library DIR] [--replace]
-Common options: --out PATH (default Mods/songs_custom.pac), --pac PATH
-(default StageTour_Data/StreamingAssets/songs.pac), --no-activate.
-"""
 import argparse
 import json
 import os
@@ -49,7 +22,6 @@ def data_dir():
 
 
 def native_pac_paths(out_abs):
-    """Return the Mods/native_pac.txt path and whether it points at out_abs."""
     mods = os.path.join(ROOT, 'Mods')
     flag = os.path.join(mods, 'native_pac.txt')
     if not os.path.isfile(flag):

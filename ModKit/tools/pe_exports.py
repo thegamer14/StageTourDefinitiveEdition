@@ -1,5 +1,3 @@
-"""List the exported function names of a Windows DLL, so the native crypto
-helpers the game uses can be called from the mod or from Python."""
 import struct
 import sys
 

@@ -1,17 +1,3 @@
-"""Convert Guitar Hero World Tour Definitive Edition character mods.
-
-A GHWTDE character mod has a character.ini and a matching .skin.xen model
-with a .tex.xen texture dictionary under its Content folder. The converter
-retargets the weighted model to the Stage Tour MaleLarge carrier skeleton
-(EldricVeyne) and writes Stage Tour character packs (manifest.json,
-model.bin, textures/*.png) into Mods/Characters.
-
-Modes:
-    python convert_character.py --scan MODS_DIR [--library DIR] [--json]
-    python convert_character.py --convert MODS_DIR [--library DIR] [--replace]
-
-MODS_DIR is the GHWTDE DATA/MODS folder (or a folder inside it).
-"""
 import argparse
 import configparser
 import hashlib
@@ -119,7 +105,6 @@ def _load_json(path):
 
 
 def _ghwt_finger_bone(name):
-    """Bone_Hand_<Finger>_<Base|Mid|Top>_<L|R> -> carrier finger bone."""
     if not name.startswith(FINGER_PREFIX):
         return None
     parts = name[len(FINGER_PREFIX):].split('_')
@@ -331,7 +316,6 @@ def _plan_folder(mod, used_folders):
 
 
 def _read_uvs(skin, mesh):
-    """Read the first UV set for every vertex from the UV block."""
     data = skin['data']
     scene = skin['scene']
     flags = mesh['flags']
@@ -382,11 +366,6 @@ def _read_uvs(skin, mesh):
 
 
 def _read_weighted_mesh(skin, mesh):
-    """Return (verts, faces, used_bones) for a weighted GHWTDE mesh.
-
-    Each vert is a dict with pos, normal, bitangent, tangent, uv, bones
-    (list of (ghwt_bone_index, weight)).
-    """
     data = skin['data']
     scene = skin['scene']
     flags = mesh['flags']
@@ -485,7 +464,6 @@ def _read_weighted_mesh(skin, mesh):
 
 
 def _is_head_mesh(verts, used_bones, bone_names):
-    """Classify a mesh as head when it is mostly weighted to face bones."""
     face_bones = set()
     for index, name in enumerate(bone_names):
         if index >= 63 and index <= 92:
@@ -528,14 +506,6 @@ LEG_GHWT = {
 
 
 def _refine_leg_shifts(shifts, body_verts, bone_names, gh_positions, positions, carriers):
-    """Aim the leg joint offsets at the leg mesh, not at the GHWT leg bones.
-
-    The GHWT leg bones sit at the inner edge of the leg mesh, so a
-    bone-to-bone offset spreads the legs apart and bows them. For each leg
-    joint, the centre of the leg mesh slice at the joint height is the source
-    joint: X for every joint and Z for the hip and knee come from the mesh;
-    the joint height and the foot depth stay from the GHWT skeleton.
-    """
     index = {}
     for i, name in enumerate(bone_names):
         index[name] = i
@@ -606,15 +576,6 @@ SHIRT_STRETCH_MIN = 1.03
 
 
 def _fit_shirt_length(parts, source_y, gh_pelvis, gh_neck, shoulder_y):
-    """Keep the shirt length at the source proportion of the body height.
-
-    The shirt parts are scaled along Y below the shoulder line so the shirt
-    keeps its source length relative to the body height: the collar stays at
-    the neck, the hem moves up to the target height. Sleeve vertices (arm
-    weights) and lower-leg vertices stay on the carrier limbs. The hem is
-    kept below the top of the leg parts so no gap opens between the shirt and
-    the pants. Returns the number of changed parts.
-    """
     if not parts:
         return 0
     ys = [v['pos'][1] for p in parts for v in p['verts']]
@@ -707,10 +668,6 @@ def _build_parts(skin, textures, carrier, skeleton, rig=None):
     material_by_checksum = {m['checksum']: m for m in skin['materials']}
 
     def bone_shifts(is_head):
-        """Offset per carrier bone: carrier bind position minus the GHWT bind
-        position of that carrier bone's main GHWT bone. Many GHWT bones (face,
-        twist, split bones) map to one carrier bone; every one of them must use
-        the same offset or the mesh tears apart around the joints."""
         valid = head_bone_set if is_head else body_bone_set
         positions = head_positions if is_head else body_positions
         carriers = carrier['HeadBones'] if is_head else carrier['BodyBones']
@@ -746,7 +703,6 @@ def _build_parts(skin, textures, carrier, skeleton, rig=None):
     head_shifts = bone_shifts(True)
 
     def bone_offsets(is_head):
-        """Bind offset for every GHWT bone index, in the slot's carrier space."""
         shifts = head_shifts if is_head else body_shifts
         valid = head_bone_set if is_head else body_bone_set
         offsets = []
@@ -1008,8 +964,6 @@ def _manifest(mod, folder, tail):
 
 
 def _load_library_index(library_dir):
-    """Map existing character packs by Source and SourceHash so a scan finds
-    the pack that already owns a GHWTDE mod even when its folder name differs."""
     used = set()
     by_source = {}
     by_hash = {}

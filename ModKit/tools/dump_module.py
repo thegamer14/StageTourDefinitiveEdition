@@ -1,10 +1,3 @@
-"""Dump one loaded module of a running 64-bit process, read-only.
-
-Usage: python dump_module.py <process.exe> <module.dll> <out.bin>
-
-The dump starts at the module base, so file offset == RVA. This is used for
-AssetLoading.dll, which is packed on disk (Themida) and unpacked in memory.
-"""
 import ctypes
 import os
 import sys

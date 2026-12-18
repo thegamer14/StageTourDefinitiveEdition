@@ -1,22 +1,3 @@
-"""Convert a Clone Hero / YARG chart (.mid or .chart) into a STAGE TOUR STSG chart.
-
-The output is a full ten-track chart in the game's own format:
-
-    tempo, beat map, sections, venue, guitar, bass, drums,
-    lead vocals, four-lane keys, five-lane keys
-
-Notes are stored in microseconds, converted with the chart tempo map.  The
-tempo track, the beat map and the sections come from the chart too, so a
-120 BPM song gets 120 BPM beat lines.  Missing parts become empty tracks, the
-same way the shipped tutorial charts store them.
-
-The album art is decoded with Pillow (including JPEG EXIF rotation), resized
-to 512x512 and saved upright at the start of the STSG file.  The game's own
-`LoadAlbumArt` reads it from there, so the library shows it the right way up.
-
-Usage:
-    python convert_chart.py <notes.mid|notes.chart> <album.png> <out.stsg> [--length-ms N]
-"""
 import argparse
 import io
 import os
@@ -56,7 +37,6 @@ DRUM_TOM_MARKERS = {110: DRUM_YELLOW_PAD, 111: DRUM_BLUE_PAD, 112: DRUM_GREEN_PA
 
 
 def find_track(chart, names):
-    """Return the first track whose name matches, in the order given."""
     for want in names:
         want = want.strip().upper()
         for track in chart['tracks']:
@@ -66,7 +46,6 @@ def find_track(chart, names):
 
 
 def normalise_spans(spans):
-    """Sort spans and merge any overlap into one span."""
     out = []
     for start, end in sorted(spans):
         if end <= start:
@@ -144,7 +123,6 @@ def encode_spline(rows):
 
 
 def make_cover(album_path, size=COVER_SIZE):
-    """Return an upright square PNG for the song chart."""
     try:
         from PIL import Image, ImageOps
     except ImportError:
@@ -173,7 +151,6 @@ def make_cover(album_path, size=COVER_SIZE):
 
 
 def build_tempo_track(chart):
-    """Tempo list plus time signatures, in the game's TempoTrack layout."""
     entries = []
     for tick, usec in sorted(chart['tempos']):
         if entries and entries[-1][0] == tick:
@@ -225,7 +202,6 @@ def build_tempo_track(chart):
 
 
 def build_beat_map(chart, end_us, sigs):
-    """One entry per beat: (cumulative us, 0 on a measure start else 1)."""
     division = chart['division']
     points = []
     for tick, num, denpow in sigs:
@@ -267,11 +243,6 @@ def build_beat_map(chart, end_us, sigs):
 
 
 def build_sections(chart):
-    """Section names from section and Rock Band prc text events.
-
-    Charts with no section markers get one default section at time 0 so the
-    game's vocal logic always has a section to index.
-    """
     rows = []
     for track in chart['tracks']:
         for tick, text in track['lyrics']:
@@ -316,7 +287,6 @@ def build_sections(chart):
 
 
 def collect_five(division, track, diff, bits):
-    """Return one list of (lane mask, hold ticks) per tick."""
     base = LANE_BASE[diff]
     click = division // 8
     by_tick = {}
@@ -359,7 +329,6 @@ def build_five_fret(chart, track):
 
 
 def build_pad(chart, track):
-    """Five-lane pad track: one Powers span list, one empty list, four blocks."""
     blocks = bytearray()
     counts = []
     for diff in DIFFS:
@@ -454,7 +423,6 @@ def build_drums(chart, track):
 
 
 def build_vocals(chart, track):
-    """Lead vocal track with lyrics, pitch spline, phrases and percussion."""
     lyrics_at = {}
     for tick, text in track['lyrics']:
         if (text or '').startswith('['):
@@ -578,7 +546,6 @@ def _note_range(chart):
 
 
 def read_chart_file(path):
-    """Read a MIDI or .chart file, chosen by extension and file header."""
     ext = os.path.splitext(path)[1].lower()
     if ext == '.chart':
         return chart_file.read_chart(path)
@@ -595,7 +562,6 @@ def read_chart_file(path):
 
 
 def convert(midi_path, album_path, out_path, length_ms=None, chart=None):
-    """Convert one MIDI or .chart file and cover image into an STSG file."""
     if chart is None:
         chart = read_chart_file(midi_path)
     if not os.path.exists(album_path):
@@ -733,7 +699,6 @@ def convert(midi_path, album_path, out_path, length_ms=None, chart=None):
 
 
 def read_pad_counts(payload):
-    """Read the four note counts of a pad track payload."""
     pos = 0
     count = struct.unpack_from('<I', payload, pos)[0]
     pos += 4

@@ -1,15 +1,3 @@
-"""Build Stage Tour Definitive Edition: launcher, payload zip and Setup.exe.
-
-Outputs:
-  Installer/dist/StageTourDefinitiveEdition-Setup.exe
-  Website/public/version.json (download metadata for the site)
-
-The build is local and needs the .NET 8 SDK (for the launcher) and the
-Microsoft.NETFramework.ReferenceAssemblies NuGet package (for Setup). It
-rebuilds ModKit/tools/StageTourConverter.exe with build_converter.py when the
-exe is missing or older than its sources; PyInstaller is fetched into
-Installer/build/pyinstaller_tool when needed.
-"""
 import hashlib
 import json
 import os
@@ -50,7 +38,6 @@ def clean_dir(path):
 
 
 def ensure_converter():
-    """Build StageTourConverter.exe when missing or older than its sources."""
     converter = os.path.join(ROOT, 'ModKit', 'tools', 'StageTourConverter.exe')
     ffmpeg = os.path.join(ROOT, 'ModKit', 'tools', 'bin', 'ffmpeg.exe')
     sources = [os.path.join(ROOT, 'ModKit', 'tools', name) for name in TOOLS]
@@ -246,7 +233,6 @@ def sha256(path):
 
 
 def sync_site_fallbacks(meta):
-    """Keep the no-JS fallback values in the site HTML in step with version.json."""
     public = os.path.join(ROOT, 'Website', 'public')
     if not os.path.isdir(public):
         return
@@ -268,7 +254,6 @@ def sync_site_fallbacks(meta):
 
 
 def check_versions():
-    """Keep the launcher and setup assembly versions equal to VERSION."""
     for rel in ('Launcher/StageTourLauncher.csproj',
                 'Installer/StageTourDefinitiveEdition.Setup.csproj'):
         path = os.path.join(ROOT, rel.replace('/', os.sep))

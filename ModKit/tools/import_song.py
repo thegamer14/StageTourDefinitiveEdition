@@ -1,32 +1,3 @@
-"""Import a Clone Hero / YARG song folder or Rock Band .con into a package.
-
-The folder holds a chart (notes.chart, notes.mid or song.mid), optional
-song.ini and album art, and the song audio. YARG stem names work: song
-(background), guitar, rhythm, bass, drums or drums_1..4, vocals or
-vocals_1..2, keys, crowd and count-in. A folder with one audio file uses it
-as the full mix. A Rock Band .con package (CON, LIVE or PIRS) is read with
-con_file.py first: its songs.dta, chart, album art and MOGG audio are
-extracted into ready-to-import song folders (encrypted MOGG types 0x0B to
-0x10 are decrypted). The importer:
-
-1. Converts the chart to a full STAGE TOUR STSG chart with convert_chart.py.
-   The tempo map, beat map, sections, drum fills, vocals and keys all come from
-   the Clone Hero / YARG chart.  The album image is resized to 512x512 and
-   embedded upright in the chart.
-2. Converts the audio to an FSB5 bank with make_bank.py. Each stream holds
-   the stem the game fades in and out; song, keys and crowd are mixed into
-   the song stream.
-3. Adds the track to the custom songs package with build_custom_pac.py. It
-   picks the next free hidden tutorial row, or replaces the track with the
-   same Name and Artist. The manifest entry and table row use the metadata and
-   difficulty ratings in song.ini.
-
-Usage:
-    python import_song.py <song folder | song.con> [--chart PATH] [--album PATH]
-                          [--stems DIR] [--work DIR] [--out PATH]
-                          [--pac PATH] [--host ID] [--fresh]
-                          [--data-dir DIR] [--no-activate]
-"""
 import argparse
 import json
 import os
@@ -128,7 +99,6 @@ def find_chart(folder, explicit):
 
 
 def make_placeholder_album(path, title, artist):
-    """Make a simple cover when the song folder has no album art."""
     try:
         from PIL import Image, ImageDraw, ImageFont
     except ImportError:
@@ -247,7 +217,6 @@ def game_genre(token):
 
 
 def split_genre(value):
-    """Split a song.ini genre list and map it to the game's genre tags."""
     if not value:
         return ['Rock']
     result = []
@@ -364,7 +333,6 @@ def build_meta(ini, stats, bank_ms):
 
 
 def activate_package(out_path, mods=None):
-    """Point Mods/native_pac.txt at out_path and return the stored value."""
     if mods is None:
         mods = os.path.join(ROOT, 'Mods')
     os.makedirs(mods, exist_ok=True)

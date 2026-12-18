@@ -1,14 +1,3 @@
-"""Validate every Clone Hero / YARG folder built by export_clone_hero.py.
-
-Checks the required files, every stem that the source bank had, the star power
-events (MIDI note 116), drum note lengths and fills, vocal gaps, the charter
-field, the difficulty ratings, the icon tag, the loading phrase, the two icon
-images and their copies in each folder, and that the chart does not run past
-the audio.
-
-The Search now uses its full chart: guitar, bass, drums and vocals.  It plays
-its own audio.
-"""
 from bisect import bisect_right
 import filecmp
 import glob
@@ -61,7 +50,6 @@ def source_stems(song):
 
 
 def us_to_tick(tempos, division, us):
-    """Convert a source microsecond time to the exported MIDI tick."""
     last_tick = 0
     last_usec = 500000
     time_us = 0.0
@@ -79,13 +67,6 @@ def us_to_tick(tempos, division, us):
 
 
 def check_drums(song, chart):
-    """Compare the exported drum notes with the game's drum track.
-
-    The old exporter used the five-fret reader for drums.  That reader
-    masked off bits 6 and 7, so the blue and green cymbals vanished, and
-    it wrote yellow cymbals as note 101.  This check compares the exact
-    tick and note sets, including tom markers and fills.
-    """
     if song == 'nf_thesearch':
         path = os.path.join(ROOT, 'Mods', 'dump', 'search_game.stsg')
     else:
@@ -206,7 +187,6 @@ def expected_charter(song, manifest):
 
 
 def check_icons():
-    """Check the supplied Clone Hero colour icon and YARG pure white icon."""
     problems = []
     try:
         from PIL import Image

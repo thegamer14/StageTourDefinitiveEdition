@@ -1,9 +1,3 @@
-"""Export note-level data from every decrypted STSG chart to JSON.
-
-Each chart has up to five instrument tracks (guitar, rhythm, drums, four-lane
-pad, five-lane pad), each with Easy/Medium/Hard/Expert blocks. Notes keep their
-game timing in microseconds, lane bits, hopo flag and sustain length.
-"""
 import csv
 import glob
 import json
@@ -29,12 +23,6 @@ def lane_names(mask, five_fret):
 
 
 def decode_track(payload, index=None):
-    """Return (kind, has_prefix, lanes, difficulties) or None.
-
-    Track 6 is the FourLaneDrumTrack.  Its prefix and note blocks are not
-    the five-fret layout, so it needs its own reader.  The old fallback
-    masked lane bits 6 and 7 and dropped the blue and green cymbals.
-    """
     if index == 6:
         try:
             prefix, chain = dg.read_drum_track(payload)

@@ -1,7 +1,3 @@
-"""Read memory from a running process module, read-only.
-
-Usage: python read_ptr.py <process.exe> <module.dll> <rva_hex> [bytes]
-"""
 import ctypes
 import sys
 from ctypes import wintypes

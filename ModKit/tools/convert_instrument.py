@@ -1,16 +1,3 @@
-"""Convert Guitar Hero World Tour Definitive Edition instrument mods.
-
-Only GHWTDE instrument mods work: a folder (or nested folders) with an
-instrument.ini, a matching .skin.xen model and .tex.xen texture dictionary
-under its Content folder. The converter writes Stage Tour instrument packs
-(manifest.json, model.bin, textures/*.png) into Mods/Instruments.
-
-Modes:
-    python convert_instrument.py --scan MODS_DIR [--library DIR] [--json]
-    python convert_instrument.py --convert MODS_DIR [--library DIR] [--replace]
-
-MODS_DIR is the GHWTDE DATA/MODS folder (or a folder inside it).
-"""
 import argparse
 import configparser
 import hashlib
@@ -529,7 +516,6 @@ def _load_mod(ini_path, root):
 
 
 def _source_hash(skin_path, tex_path):
-    """Fingerprint model and texture files; finishes can share a skin."""
     h = hashlib.md5()
     for path in (skin_path, tex_path):
         try:
@@ -938,7 +924,6 @@ def _build_parts_and_images(mod, skin, textures):
 
 
 def _pack_images_and_model(mod, skin, textures):
-    """Build the SGTR model bytes and the PNG files it references."""
     parts, images = _build_parts_and_images(mod, skin, textures)
     texture_names = []
     texture_index = {}

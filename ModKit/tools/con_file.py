@@ -1,15 +1,3 @@
-"""Read Rock Band CON/LIVE/PIRS (STFS) song packages for the converter.
-
-A .con package is an Xbox 360 STFS container.  It holds a songs.dta file,
-one or more song folders with a .mid chart and a .mogg audio file, and
-album art such as <song>_keep.png_xbox.  This module extracts the package,
-reads songs.dta, turns each song into a temporary Clone Hero style folder,
-and splits the MOGG channels into the stems that make_bank.py uses.
-Encrypted Rock Band MOGGs (types 0x0B to 0x10) are decrypted by
-mogg_crypto.py.  Rock Band 4 MOGGs (type 0x11) are not supported; use an
-unencrypted .con, a Clone Hero/YARG song folder, or pass --stems with the
-audio for the song.
-"""
 import os
 import re
 import shutil
@@ -61,7 +49,6 @@ def _u24le(data, pos):
 
 
 class StfsPackage:
-    """Read files from an Xbox 360 STFS package (CON, LIVE or PIRS)."""
 
     def __init__(self, path):
         self.path = os.path.abspath(path)
@@ -259,7 +246,6 @@ class StfsPackage:
         return b''.join(self.iter_file(entry))
 
     def extract(self, out_dir, progress=None):
-        """Extract every file below out_dir; return {lower rel path: local path}."""
         files = self._read_file_table()
         os.makedirs(out_dir, exist_ok=True)
         result = {}
@@ -313,14 +299,12 @@ def find_dta(folder):
 
 
 def is_con_file(path):
-    """True for a .con path or a file with STFS magic."""
     if not os.path.isfile(path):
         return False
     return path.lower().endswith('.con') or is_stfs_file(path)
 
 
 def is_con_source(path):
-    """True for a .con file or an extracted CON folder with songs.dta."""
     if os.path.isfile(path):
         return is_con_file(path)
     if os.path.isdir(path):
@@ -397,7 +381,6 @@ def _tokenize_dta(text):
 
 
 def parse_dta(text):
-    """Parse Harmonix DTA text into nested Python lists/strings."""
     tokens = _tokenize_dta(text)
     pos = 0
 
@@ -430,7 +413,6 @@ def parse_dta(text):
 
 
 def _fields(node):
-    """Map field name to the list of (key value...) forms inside a DTA node."""
     result = {}
     if not isinstance(node, list):
         return result
@@ -550,7 +532,6 @@ def _rank_tier(instrument, value):
 
 
 def parse_songs_dta(text):
-    """Return one dict per song in a songs.dta document."""
     forms = parse_dta(text)
     songs = []
 
@@ -827,7 +808,6 @@ def _write_song_ini(path, song):
 
 
 def _mogg_ogg_path(mogg_path, work_dir, log=print):
-    """Return (ogg_path, temporary) for a plain, 0x0A or encrypted MOGG."""
     import mogg_crypto
     with open(mogg_path, 'rb') as handle:
         head = handle.read(32)
@@ -920,7 +900,6 @@ def _decode_full_mix(ffmpeg, ogg_path, out_path):
 
 
 def decode_mogg(mogg_path, song, song_dir, log=print):
-    """Split one MOGG file into stem WAV files inside song_dir."""
     ffmpeg = tool_paths.ffmpeg_path()
     ogg_path, temporary = _mogg_ogg_path(mogg_path, song_dir, log=log)
     try:
@@ -1054,7 +1033,6 @@ def _find_mogg(files, song):
 
 def prepare_source(path, work_root, stems_override=None, midi_override=None,
                    album_override=None, log=print):
-    """Extract one .con (or ex-CON folder) into ready-to-import song folders."""
     path = os.path.abspath(path)
     os.makedirs(work_root, exist_ok=True)
     if os.path.isdir(path):

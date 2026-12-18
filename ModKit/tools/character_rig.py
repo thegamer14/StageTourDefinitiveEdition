@@ -1,19 +1,3 @@
-"""Shared rig helpers for Stage Tour character packs.
-
-The carrier skeleton is the Stage Tour MaleLarge rig (EldricVeyne). This module
-holds the code that fits a model to that rig:
-
-- auto-fixes for converted models: neck length, hand fit, shoulder blend
-- joint name matching for skinned models (glTF and others)
-- geometric auto-weights for static models (OBJ and others)
-
-Vertex dicts used here:
-    {'pos': [x, y, z], 'normal': [x, y, z], 'tangent': [x, y, z, w],
-     'uv': (u, v), 'weights': {carrier_bone_name: weight}}
-Parts:
-    {'name': str, 'slot': 0 body | 1 head, 'verts': [vertex dicts],
-     'faces': [(a, b, c)], 'texture': record or None, 'blend': bool}
-"""
 import json
 import math
 
@@ -104,7 +88,6 @@ def _norm(a):
 
 
 def _rotate(v, axis, angle):
-    """Rodrigues rotation of v around a unit axis by angle (radians)."""
     c = math.cos(angle)
     s = math.sin(angle)
     d = _dot(axis, v)
@@ -115,7 +98,6 @@ def _rotate(v, axis, angle):
 
 
 def rotation_between(a, b):
-    """Return (axis, angle) that rotates unit vector a onto unit vector b."""
     a = _norm(a)
     b = _norm(b)
     d = max(-1.0, min(1.0, _dot(a, b)))
@@ -153,11 +135,6 @@ def _point_segment_distance(p, a, b):
 
 
 def fix_neck(parts, carrier):
-    """Lower the head so the chin sits at the carrier chin height.
-
-    The head mesh is weighted to Head_M; lowering those vertices by the same
-    amount compresses the neck skin instead of stretching it. Returns the drop.
-    """
     head_y = carrier['head_pos']['Head_M'][1]
     target = head_y - NECK_CHIN_DROP
     chin = None
@@ -196,7 +173,6 @@ def _finger_names(finger, side):
 
 
 def _principal_axis(points, hint):
-    """Dominant axis of a point cloud by power iteration on its covariance."""
     n = len(points)
     cx = sum(p[0] for p in points) / n
     cy = sum(p[1] for p in points) / n
@@ -222,7 +198,6 @@ def _centroid(points):
 
 
 def _chain_joints(chain):
-    """Segment lengths and cumulative arc fractions of a polyline."""
     segs = [_len(_sub(chain[i + 1], chain[i])) for i in range(len(chain) - 1)]
     total = sum(segs)
     joints = [0.0]
@@ -234,7 +209,6 @@ def _chain_joints(chain):
 
 
 def _poly_point(chain, segs, u):
-    """Point and local direction at arc fraction u along a polyline."""
     total = sum(segs)
     target = _clamp(u, 0.0, 1.0) * total
     acc = 0.0
@@ -248,13 +222,6 @@ def _poly_point(chain, segs, u):
 
 
 def _chain_weights(u, joints):
-    """Weights for the four finger bones at arc fraction u.
-
-    joints are the cumulative arc fractions of C1..C4 and the tip. Each joint
-    is shared 50/50 between the two bones that meet there, so the skin bends
-    smoothly at the joint. The weights sum to 1: the base is fully Finger1 and
-    the tip is fully Finger4.
-    """
     if joints[-1] < 1e-9:
         return [1.0, 0.0, 0.0, 0.0]
     u = _clamp(u, 0.0, 1.0)
@@ -280,14 +247,12 @@ def _chain_weights(u, joints):
 
 
 def _frame(u, v):
-    """Orthonormal frame (u, v, w) from a main axis u and a side vector v."""
     u = _norm(u)
     v = _norm(_sub(v, _mul(u, _dot(v, u))))
     return u, v, _cross(u, v)
 
 
 def _rot_from_frames(src, dst):
-    """Rotation matrix that maps the src frame axes onto the dst frame axes."""
     us, vs, ws = src
     ud, vd, wd = dst
     return [[ud[i] * us[j] + vd[i] * vs[j] + wd[i] * ws[j] for j in range(3)] for i in range(3)]
@@ -300,23 +265,6 @@ def _mat_vec(m, v):
 
 
 def fit_hands(parts, carrier):
-    """Fit the source hand geometry onto the carrier hand and re-weight it.
-
-    A source hand (GHWT) is a complete hand, but its size, wrist position and
-    finger pose differ from the carrier hand. For each side:
-    - one similarity transform moves the palm: the wrist anchor goes to the
-      carrier wrist and the knuckles go to the carrier knuckles;
-    - each finger is mapped along its carrier finger chain (arc length and
-      cross-section), so the finger lies on the carrier finger bones;
-    - finger weights are rebuilt along the chain (joints shared 50/50); the
-      palm follows only the wrist bone and other finger weights fold into the
-      wrist. Fingers with too few vertices are left out of the fit;
-    - a wrist skin band between the sleeve and the hand (a cuff part: at
-      least 90 % Wrist and Elbow weights) is stretched with the hand: its
-      hand-side end follows the moved hand and its sleeve-side end stays with
-      the sleeve.
-    Returns the number of fitted hands.
-    """
     pos = carrier['body_pos']
     hand_parts = []
     cuff_parts = []
@@ -469,14 +417,6 @@ def fit_hands(parts, carrier):
 
 
 def _band_rings(band, src_pos, fr):
-    """Group the vertices of a wrist band into rings from sleeve to hand.
-
-    The band is a strip of rings around the wrist. In the source mesh the
-    rings are stacked along the band axis (from the sleeve-side centroid to
-    the hand-side centroid), so the projection on that axis separates them.
-    Returns a list of rings (lists of vertex indices) or None when the band
-    does not split into clean rings.
-    """
     lo = min(fr[i] for i in band)
     hi = max(fr[i] for i in band)
     if hi - lo < 1e-6:
@@ -526,18 +466,6 @@ def _band_rings(band, src_pos, fr):
 
 
 def _stretch_cuffs(cuff_parts, side, place):
-    """Stretch wrist skin bands from the sleeve end to the moved hand.
-
-    A cuff part is a wrist band between the sleeve and the hand: its vertices
-    are weighted only to Elbow (sleeve side) and Wrist (hand side). The band
-    is a strip of rings, so each ring must move as one: the sleeve-side ring
-    stays at the sleeve, the hand-side ring follows the moved hand, and the
-    rings between them are blended between the old position and place(old)
-    with a smoothstep on the ring index. The Wrist/Elbow weights of each ring
-    are set to the same fraction; other weights stay. When the rings cannot
-    be found, the blend uses the wrist weight fraction instead. A band with
-    no wrist gradient is left unchanged.
-    """
     wrist_name = 'Wrist_' + side
     elbow_name = 'Elbow_' + side
     for part in cuff_parts:
@@ -606,13 +534,6 @@ def _stretch_cuffs(cuff_parts, side, place):
 
 
 def recompute_normals(part):
-    """Rebuild smooth vertex normals and tangents from the part geometry.
-
-    fit_hands moves the hand and stretches the wrist band, so the source
-    normals no longer match the surface. Normals are area-weighted averages
-    of the adjacent face normals (split vertices keep their own faces, so
-    hard edges stay hard); tangents come from the UVs.
-    """
     verts = part['verts']
     faces = part['faces']
     nrm = [[0.0, 0.0, 0.0] for _ in verts]
@@ -668,15 +589,6 @@ def recompute_normals(part):
 
 
 def fix_shoulders(parts, carrier):
-    """Blend the shirt shoulder cap from Scapula to Shoulder.
-
-    The torso shell's shoulder cap is weighted to Scapula in the source rig.
-    When the carrier arm lowers, the sleeve rotates with Shoulder but the cap
-    stays, so it sticks out over the sleeve. Moving part of the Scapula weight
-    to Shoulder with a smooth falloff on |x| keeps the cap under the sleeve
-    and leaves the collar and chest untouched. Returns the number of changed
-    vertices.
-    """
     changed = 0
     for part in parts:
         if part['slot'] != 0:
@@ -708,13 +620,6 @@ def fix_shoulders(parts, carrier):
 
 
 def apply_autofixes(parts, carrier, fit_hand_geometry=False):
-    """Run the neck, hand and shoulder fixes on converted parts.
-
-    fit_hand_geometry moves source hand geometry onto the carrier hand. It is
-    for GHWTDE conversions, where the source hand is a complete hand at its
-    own size and pose. Imported models are already retargeted or auto-weighted
-    to the carrier hand, so they skip it.
-    """
     report = {}
     report['neck_drop'] = fix_neck(parts, carrier)
     report['hands'] = fit_hands(parts, carrier) if fit_hand_geometry else 0
@@ -766,7 +671,6 @@ def _strip_prefixes(tokens):
 
 
 def map_joint_name(name):
-    """Map a source joint name to a carrier bone name, or None."""
     if not name:
         return None
     tokens = _strip_prefixes(_tokens(name))
@@ -801,7 +705,6 @@ def map_joint_name(name):
 
 
 def map_joint_name_full(name):
-    """Map a source joint name to a carrier bone name, or None."""
     if not name:
         return None
     finger = map_joint_name(name)
@@ -864,7 +767,6 @@ def map_joint_name_full(name):
 
 
 def _nearest_weights(point, segments, count=2):
-    """Inverse-square distance weights for the nearest bone segments."""
     scored = []
     for name, a, b in segments:
         dist, _t = _point_segment_distance(point, a, b)
@@ -881,7 +783,6 @@ def _nearest_weights(point, segments, count=2):
 
 
 def auto_weight_static(point, is_head, carrier):
-    """Geometric auto-weights for a static model vertex in carrier space."""
     x, y, z = point
     pos = carrier['body_pos']
     if is_head:

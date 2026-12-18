@@ -1,15 +1,3 @@
-"""Decrypt Rock Band encrypted MOGG audio for the converter.
-
-Supported MOGG versions are 0x0B (Rock Band 1 / old C3 customs), 0x0C and
-0x0D (Rock Band 2 era), 0x0E (LEGO / Green Day era), 0x0F (Rock Band
-Network) and 0x10 (Rock Band 3). Version 0x0A is an unencrypted MOGG and is
-handled by con_file.py. Version 0x11 (Rock Band 4 era) is not supported.
-
-The decryption schedule and constants are adapted from the Nautilus MOGG
-reader (MIT License, Copyright (c) 2013-2026 Nemo), with attribution to
-maxton's MakeMogg for the 0x0B format. See THIRD-PARTY-NOTICES.txt and the
-license files in licenses/.
-"""
 import operator
 import os
 import struct
@@ -70,7 +58,6 @@ def _u32le(data, pos):
 
 
 def mogg_version(header):
-    """Return the MOGG format version from a header prefix, or None."""
     if len(header) < 4:
         return None
     version = _u32le(header, 0)
@@ -96,7 +83,6 @@ def _rotr(value, bits):
 
 
 def _o_func(a1, a2, op):
-    """Apply one of the 64 key-grinder byte operations."""
     if op == 0:
         result = a2 + _rotr(a1, 1 if a2 == 0 else 0)
     elif op == 1:
@@ -236,7 +222,6 @@ def _swap_pairs(buf, pairs):
 
 
 def reveal_key(hidden_key):
-    """Unshuffle a 32-byte hidden key and XOR it with the transform bytes."""
     buf = bytearray(hidden_key)
     for _ in range(14):
         _swap_pairs(buf, SHUFFLE_PAIRS)
@@ -305,7 +290,6 @@ def _aes_ecb_decrypt_block(key, block):
 
 
 def derive_key(version, header, key_start):
-    """Return the 16-byte CTR key for MOGG version 0x0B to 0x10."""
     if version == 0x0B:
         return MOGG_0B_KEY
     hv_key = MOGG_HV_KEYS.get(version)
@@ -340,7 +324,6 @@ def _keystream_chunk(encryptor, nonce_int, block_index, count):
 
 
 def decrypt_stream(source_handle, dest_handle, key, nonce, ogg_offset):
-    """XOR an encrypted MOGG payload with its AES-CTR keystream."""
     source_handle.seek(0, os.SEEK_END)
     size = source_handle.tell()
     if ogg_offset >= size:
@@ -362,7 +345,6 @@ def decrypt_stream(source_handle, dest_handle, key, nonce, ogg_offset):
 
 
 def fix_hmxa_header(ogg_path, key_material, version):
-    """Change a decrypted HMXA first page into a standard OggS page."""
     with open(ogg_path, 'r+b') as handle:
         head = handle.read(0x40)
         if len(head) < 0x18:
@@ -395,11 +377,6 @@ def fix_hmxa_header(ogg_path, key_material, version):
 
 
 def decrypt_mogg_file(source, dest):
-    """Decrypt an encrypted MOGG file into an Ogg Vorbis file.
-
-    Returns a dict with version, channels hint (1 byte key size) and
-    ogg_offset. Raises MoggError when the file is unsupported or damaged.
-    """
     source = os.path.abspath(source)
     dest = os.path.abspath(dest)
     try:

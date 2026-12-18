@@ -1,31 +1,3 @@
-"""Build the embedded key table for PacExtract from the dumped game data.
-
-The standalone PacExtract app needs only songs.pac.  It carries a small key
-table (one id hash and two 1024-byte asset slices for each song) as an embedded
-resource.  This script builds that table from:
-
-  - the plaintext song table in songs.pac
-  - Mods/dump/idhashes.txt (node id hashes)
-  - Mods/dump/assets/<song>.png (the game decryption asset images)
-
-For a file, the asset slice offset is:
-
-    pb_salt = file_md5 XOR id_hash
-    offset  = (sum(pb_salt bytes) * (asset_length - 1024)) >> 12
-
-Output: ModKit/PacExtract/keys.bin
-
-Format:
-  4 bytes   "STPK"
-  u32       version (1)
-  u32       song count
-  per song:
-    u8        id length
-    bytes     id (UTF-8)
-    16 bytes  id hash
-    1024 bytes chart asset slice
-    1024 bytes audio asset slice
-"""
 import os
 import struct
 

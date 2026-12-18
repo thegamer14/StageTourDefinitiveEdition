@@ -1,4 +1,3 @@
-"""Build the DecryptFresh hook bytes exactly as PlainPac does and disassemble them."""
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 import struct
 

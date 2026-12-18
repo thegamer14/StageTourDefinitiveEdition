@@ -1,8 +1,3 @@
-"""Find the note record layout by matching decoded times to the game's own notes.
-
-Usage: python find_layout.py <songdata.bin> <notes.txt>
-"""
-
 import struct
 import sys
 
@@ -38,7 +33,6 @@ def load_notes(path):
 
 
 def try_layout(payload, start, varints_per_record, bytes_per_record, known):
-    """Decode records and compare the time sequence with the known notes."""
     times = []
     p = start
     try:

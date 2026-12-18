@@ -1,9 +1,3 @@
-"""Compare the in-memory note arrays with the dumped song file.
-
-Usage: python compare_arrays.py <songdata.bin> <arrays_prefix>
-Example prefix: Mods/dump/arrays_jeffbuckley_grace_Expert
-"""
-
 import struct
 import sys
 

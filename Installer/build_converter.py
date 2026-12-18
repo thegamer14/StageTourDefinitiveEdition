@@ -1,12 +1,3 @@
-"""Build the self-contained Windows converter: ModKit/tools/StageTourConverter.exe.
-
-PyInstaller packs the Python runtime, Pillow, cryptography, the converter
-scripts and converter_data into one exe. The installed converter therefore
-needs no Python install. Installer/build.py copies the exe and the bundled
-ffmpeg (ModKit/tools/bin/ffmpeg.exe) into the installer payload.
-
-Usage: python Installer/build_converter.py
-"""
 import os
 import shutil
 import subprocess
@@ -28,7 +19,6 @@ PYINSTALLER_VERSION = '6.22.3'
 
 
 def build_env():
-    """Use PyInstaller from the local build folder, install it there if needed."""
     local = os.path.join(BUILD, 'pyinstaller_tool')
     if not os.path.isdir(os.path.join(local, 'PyInstaller')):
         os.makedirs(local, exist_ok=True)
@@ -44,7 +34,6 @@ def build_env():
 
 
 def ensure_ffmpeg():
-    """Extract the bundled ffmpeg exe from the imageio-ffmpeg wheel."""
     if os.path.isfile(FFMPEG):
         return
     wheels = os.path.join(BUILD, '_wheels')

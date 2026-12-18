@@ -1,26 +1,3 @@
-"""Build an FSB5 bank for a STAGE TOUR custom song at 44.1 kHz mono PCM16.
-
-The game wraps an FSB5 bank in a 192-byte header. This script writes only the
-FSB5 part; the runtime copies the game header before the bank.
-
-Audio follows the YARG / Clone Hero stem rules:
-
-- Recognized file base names: song (background audio), guitar, rhythm, bass,
-  drums, vocals, keys, crowd, count-in, numbered drums_1..drums_9 and
-  vocals_1..vocals_9.
-- Numbered drums replace drums; numbered vocals replace vocals.
-- rhythm becomes bass when bass is missing, else guitar when guitar is
-  missing. If guitar and bass both exist, rhythm is mixed into the "song"
-  stream so its audio is kept.
-- song, keys, crowd and a leftover rhythm are mixed into the "song" stream.
-  The other streams keep their own names so the game can fade stems in and
-  out.
-- A folder with only one audio file (besides count-in) uses that file as the
-  full mix in the "song" stream. Files named preview.* are ignored.
-
-Supported file types, in the order preferred when the same stem exists in
-more than one type: .opus, .ogg, .mp3, .wav, .aiff, .aif, .flac, .m4a, .aac.
-"""
 import hashlib
 import os
 import struct
@@ -52,7 +29,6 @@ def entries(folder: str):
 
 
 def locate(folder: str, name: str, table=None):
-    """Find a stem by base name with any supported audio extension."""
     if table is None:
         table = entries(folder)
     for ext in EXTS:
@@ -65,7 +41,6 @@ def locate(folder: str, name: str, table=None):
 
 
 def locate_numbered(folder: str, base: str, table=None):
-    """Find numbered stems such as drums_1..drums_4 or voc_1..voc_2."""
     if table is None:
         table = entries(folder)
     found = []
@@ -81,7 +56,6 @@ def locate_numbered(folder: str, base: str, table=None):
 
 
 def candidate_files(folder, table):
-    """One best audio file per base name, except count-in and preview."""
     best = {}
     for lower, actual in table.items():
         base, ext = os.path.splitext(lower)
@@ -95,10 +69,6 @@ def candidate_files(folder, table):
 
 
 def select_sources(folder: str):
-    """Choose which streams go into the bank, without duplicating audio.
-
-    Return ({stream name: [audio paths]}, description).
-    """
     table = entries(folder)
     candidates = candidate_files(folder, table)
     if not candidates:
@@ -159,7 +129,6 @@ def select_sources(folder: str):
 
 
 def ffmpeg_path() -> str:
-    """Find the bundled ffmpeg, STAGE_TOUR_FFMPEG, or ffmpeg in PATH."""
     return tool_paths.ffmpeg_path()
 
 
@@ -172,7 +141,6 @@ def pcm(path: str, rate: int) -> bytes:
 
 
 def pcm_mix(paths, rate: int) -> bytes:
-    """Decode one or more files to mono PCM16 and sum them without scaling."""
     if len(paths) == 1:
         return pcm(paths[0], rate)
     count = len(paths)
@@ -191,7 +159,6 @@ def pcm_mix(paths, rate: int) -> bytes:
 
 
 def find(folder: str, name: str, fallback: bool = False):
-    """Return the path of one audio stream. The fallback argument is ignored."""
     path = locate(folder, name)
     if path:
         return path

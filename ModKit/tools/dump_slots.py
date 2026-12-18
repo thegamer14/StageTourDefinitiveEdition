@@ -1,12 +1,3 @@
-"""Read the Themida export slots and dump the code they point to.
-
-Usage: python dump_slots.py [process.exe] [module.dll]
-
-The packed AssetLoading.dll exports are `jmp qword ptr [rip+disp]` stubs. The
-slot values at 0x17F340000 / 0x17F350000 (Decrypt / DecryptFresh) point to
-the real unpacked code. This script reads them and dumps 256 KB there, with
-the absolute address in the file name, so Ghidra can import the region.
-"""
 import ctypes
 import os
 import sys

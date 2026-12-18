@@ -1,8 +1,3 @@
-"""Split every decrypted song bank into WAV stems with vgmstream.
-
-Reads Mods/dump/audio/*.fsb, writes Mods/dump/stems/<song>/*.wav, checks that
-the number of WAV files matches the FSB5 stream count, and writes a report.
-"""
 import glob
 import os
 import struct
@@ -26,7 +21,6 @@ def stream_count(path):
 
 
 def wav_ok(path):
-    """A complete WAV: RIFF size, fmt chunk, and data chunk all agree."""
     size = os.path.getsize(path)
     if size < 44:
         return False

@@ -1,27 +1,3 @@
-"""Build Mods/songs_custom.pac: a valid STAGE TOUR package with custom tracks.
-
-The output keeps the 128-song table layout. Custom tracks replace hidden
-tutorial rows in the manifest and table. The manifest, table rows, encrypted
-charts and encrypted audio banks all match, so the game loads the package
-through its normal loader with no decrypt hook and no node patch.
-
-One package holds several custom tracks:
-
-- Adding a track picks the next free hidden tutorial row.
-- Converting the same Name and Artist again replaces that track in place.
-- --host picks a specific row. --fresh starts a new package from the base pac.
-- Every rebuild compacts the song data, so old and replaced tracks do not
-  waste space.
-- Tracks can be listed, removed and imported from other package files. Other
-  packages are usually single-track packages from older versions.
-
-The manifest plaintext stays 663761 bytes (trailing spaces), so the manifest
-cipher stays 663776 bytes and the song table stays at 0xA210C.
-
-Usage: python build_custom_pac.py [--pac PATH] [--out PATH] [--chart PATH]
-                                  [--audio PATH] [--manifest PATH] [--meta PATH]
-                                  [--host ID] [--fresh] [--data-dir DIR]
-"""
 import argparse
 import base64
 import copy
@@ -72,7 +48,6 @@ def align(value, step=16):
 
 
 def default_data_dir():
-    """Template folder shipped with the tools or the exe, else the analysis dump."""
     return tool_paths.data_dir()
 
 
@@ -110,7 +85,6 @@ def default_meta():
 
 
 def parse_table(raw):
-    """Parse song table bytes. Return (count, rows, entries)."""
     count = struct.unpack_from('<I', raw, 0)[0]
     off = 4
     rows = []
@@ -148,7 +122,6 @@ def read_table(path):
 
 
 def fill_difficulty(block, target):
-    """Use the template key shape, but set every numeric value to the rating."""
     if isinstance(target, float) and target.is_integer():
         target = int(target)
     levels = [block.get(level) for level in ('Expert', 'Hard', 'Medium', 'Easy')]
@@ -166,7 +139,6 @@ def fill_difficulty(block, target):
 
 
 def build_difficulty(manifest_obj, ratings):
-    """Build the manifest Difficulty block from one rating per instrument."""
     muse = manifest_obj['Songs'].get('muse_starlight')
     template = copy.deepcopy((muse or {}).get('Difficulty') or {})
     result = {'Band': int(round(float(ratings.get('Band') or 0)))}
@@ -241,7 +213,6 @@ def load_template(manifest_path):
 
 
 def tutorial_ids(template_obj):
-    """Hidden tutorial rows in manifest order."""
     return [key for key, value in template_obj.get('Songs', {}).items()
             if key.startswith('tut_') and
             isinstance(value, dict) and
@@ -250,7 +221,6 @@ def tutorial_ids(template_obj):
 
 
 def supported_slots(template_obj, data_dir):
-    """Hidden tutorial rows we have art and id hash for, host row first."""
     ids = tutorial_ids(template_obj)
     ordered = ([HOST] + [key for key in ids if key != HOST]) if HOST in ids else ids
     supports = []
@@ -304,7 +274,6 @@ def load_context(pac, manifest_path, data_dir):
 
 
 def host_material(host, ctx):
-    """Return (id_hash, art, art_md5) for a hidden tutorial host row."""
     if host not in ctx['template_obj'].get('Songs', {}):
         raise SystemExit('host row not found in the manifest: ' + host)
     base_entry = ctx['template_obj']['Songs'][host]
@@ -332,7 +301,6 @@ def host_material(host, ctx):
 
 
 def load_existing(out, ctx, allow_missing=True):
-    """Read custom tracks already in out, or [] when out does not exist."""
     if not os.path.exists(out):
         if allow_missing:
             return []
@@ -414,7 +382,6 @@ def load_existing(out, ctx, allow_missing=True):
 
 
 def make_manifest_plain(ctx, entries_by_host):
-    """Swap the custom rows into the template manifest text, then pad."""
     raw = ctx['template_raw']
     replacements = []
     for host, entry in entries_by_host.items():
@@ -456,7 +423,6 @@ def _copy_file_range(src_path, src_off, dst_handle, dst_off, length):
 
 
 def _verify_package(out, ctx, tracks, verify):
-    """Check the manifest, table rows and (optionally) the encrypted data."""
     with open(out, 'rb') as handle:
         header = handle.read(44)
         if header[8:24] != hashlib.md5(ctx['manifest_asset']).digest():
@@ -544,7 +510,6 @@ def _verify_package(out, ctx, tracks, verify):
 
 
 def rewrite_package(pac, out, ctx, tracks, fresh=False, verify='new'):
-    """Write out from base pac + tracks, compacting data after the base area."""
     if os.path.normcase(os.path.abspath(out)) == os.path.normcase(os.path.abspath(pac)):
         raise SystemExit('refusing to overwrite the base package: ' + pac)
     if fresh and os.path.exists(out):
@@ -656,7 +621,6 @@ def same_song(entry, name, artist):
 
 def build_package(pac, out, chart, audio, manifest, host=None, meta=None,
                   fresh=False, data_dir=None, verify='new'):
-    """Add one track to out (or replace the same Name+Artist). Return details."""
     if os.path.normcase(os.path.abspath(out)) == os.path.normcase(os.path.abspath(pac)):
         raise SystemExit('refusing to overwrite the base package: ' + pac)
     data_dir = os.path.abspath(data_dir) if data_dir else default_data_dir()
@@ -753,7 +717,6 @@ def build_package(pac, out, chart, audio, manifest, host=None, meta=None,
 
 
 def library_summary(out, manifest_path=None, data_dir=None, pac=None):
-    """Return the custom tracks in out plus slot counts."""
     data_dir = os.path.abspath(data_dir) if data_dir else default_data_dir()
     manifest_path = manifest_path or os.path.join(data_dir, 'manifest.json')
     pac_path = pac or DEFAULT_PAC
@@ -789,7 +752,6 @@ def library_summary(out, manifest_path=None, data_dir=None, pac=None):
 
 
 def remove_tracks(out, hosts, manifest_path=None, data_dir=None, pac=None):
-    """Remove tracks by host row. Delete out when the last track is removed."""
     data_dir = os.path.abspath(data_dir) if data_dir else default_data_dir()
     manifest_path = manifest_path or os.path.join(data_dir, 'manifest.json')
     pac_path = pac or DEFAULT_PAC
@@ -823,7 +785,6 @@ def remove_tracks(out, hosts, manifest_path=None, data_dir=None, pac=None):
 
 
 def import_packages(out, sources, manifest_path=None, data_dir=None, pac=None):
-    """Add tracks from other packages into out. Return what was imported."""
     data_dir = os.path.abspath(data_dir) if data_dir else default_data_dir()
     manifest_path = manifest_path or os.path.join(data_dir, 'manifest.json')
     pac_path = pac or DEFAULT_PAC

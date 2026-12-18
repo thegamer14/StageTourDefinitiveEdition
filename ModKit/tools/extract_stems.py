@@ -1,9 +1,3 @@
-"""Split a decrypted song bank into its FSB5 stems (WAV).
-
-Usage: python extract_stems.py <song id or .fsb path> [output folder]
-
-The bank must already be decrypted (Mods/dump/audio/<id>.fsb).
-"""
 import os
 import subprocess
 import sys
@@ -11,10 +5,17 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 VGM = os.path.join(os.path.dirname(__file__), 'vgmstream', 'vgmstream-cli.exe')
 
+USAGE = """Split a decrypted song bank into its FSB5 stems (WAV).
+
+Usage: python extract_stems.py <song id or .fsb path> [output folder]
+
+The bank must already be decrypted (Mods/dump/audio/<id>.fsb).
+"""
+
 
 def main(argv):
     if len(argv) < 2:
-        print(__doc__)
+        print(USAGE)
         return 2
     source = argv[1]
     if not source.lower().endswith('.fsb'):

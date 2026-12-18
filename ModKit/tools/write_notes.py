@@ -1,32 +1,3 @@
-"""Build a game five-fret track from a Clone Hero guitar chart.
-
-The track payload has six metadata lists, then four note blocks. Both parts
-are confirmed from `FiveFretTrack.LoadFromDat` at RVA `0x4c3b130`:
-
-    u32 count
-    repeat: varint startDelta, varint length    -> Powers
-    ... Solos, FaceOffPlayer1, FaceOffPlayer2 (same layout)
-    u32 count
-    repeat: varint timeDelta, byte value        -> FretPositions
-    ... ActiveInstrumentEvents (same layout)
-
-Then, for Easy, Medium, Hard and Expert:
-
-    u32 noteCount
-    varint firstUs
-    repeat noteCount times:
-        byte lane        bits 0-5 lane mask, bit 6 (0x40) hopo
-        varint holdUs
-        varint deltaUs   absent on the last record
-
-Usage:
-    python write_notes.py <notes.mid> <out-prefix> [--wrap out.stsg] [--base songdata.bin]
-
---wrap writes a test STSG. With --base it is a full song file (the base song
-with its guitar track replaced), so the game's chart loader can read it. The
-six metadata lists are empty except Powers, which comes from note 116.
-"""
-
 import json
 import struct
 import sys
@@ -57,7 +28,6 @@ def guitar_track(chart):
 
 
 def collect(division, track, diff):
-    """Return one list of (lane mask, hold ticks) per tick."""
     base = LANE_BASE[diff]
     click = division // 8
     by_tick = {}
@@ -73,7 +43,6 @@ def collect(division, track, diff):
 
 
 def build_records(by_tick, hopo_ticks):
-    """Make the note records, with HOPO marks and chord grouping."""
     ticks = sorted(by_tick)
     records = []
     prev = None
@@ -121,7 +90,6 @@ def encode_block(records):
 
 
 def collect_powers(chart, track):
-    """Star power phrases are note 116, with a start tick and an end tick."""
     powers = []
     for start, number, end in track["notes"]:
         if number != 116:
@@ -134,7 +102,6 @@ def collect_powers(chart, track):
 
 
 def check_blocks(blocks, result):
-    """Decode the written blocks with the reader and compare the records."""
     pos = 0
     ok = True
     for diff in DIFFS:
@@ -159,7 +126,6 @@ def check_blocks(blocks, result):
 
 
 def check_prefix(track, blocks):
-    """Read the six lists back and compare them with the bytes written."""
     got = trackprefix.decode(track)
     if trackprefix.encode(got["lists"]) != track[:got["end"]]:
         print("check: prefix does not read back the same")
@@ -172,7 +138,6 @@ def check_prefix(track, blocks):
 
 
 def wrap_stsg(track):
-    """Test STSG with one five-fret track. Not a complete chart."""
     body = bytearray(b"STSG")
     body += struct.pack("<I", STSG_VERSION)
     body += struct.pack("<QQQQqQ", 56, 0, 56, 20 + 8 + len(track), -1, 0)
@@ -182,7 +147,6 @@ def wrap_stsg(track):
 
 
 def wrap_base(base_path, track):
-    """Copy a dumped song and replace its guitar track with this one."""
     data = bytearray(open(base_path, "rb").read())
     if data[:4] != b"STSG":
         raise ValueError("the base file is not an STSG file")
@@ -224,7 +188,6 @@ def wrap_base(base_path, track):
 
 
 def check_song(path, blocks, base):
-    """Read the wrapped file with the reader and check the guitar track."""
     res = parse(path)
     index = 4 if base else 0
     if len(res["tracks"]) <= index:

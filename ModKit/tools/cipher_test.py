@@ -1,8 +1,3 @@
-"""Check whether AssetLoading.Decrypt is symmetric.
-
-If decrypt(cipher) == plain and decrypt(plain) == cipher, the mod can place an
-encrypted bank that the game's streaming path decrypts to plain FSB5.
-"""
 import ctypes
 import hashlib
 import os

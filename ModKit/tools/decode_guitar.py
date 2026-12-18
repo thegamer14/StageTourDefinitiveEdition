@@ -1,28 +1,3 @@
-"""Decode the note blocks of a dumped song and name the tracks.
-
-A five fret track holds four blocks, in this order: Easy, Medium, Hard,
-Expert. Each block starts exactly where the one before it ends.
-
-Block layout:
-
-    u32 noteCount
-    varint firstUs
-    repeat noteCount times:
-        byte lane        bits 0-5 lane mask, bit 6 (0x40) hopo
-        varint holdUs    sustain length, 0 for a plain note
-        varint deltaUs   gap to the next note; the last record has none
-
-The game joins records with the same time into one chord note. That is why the
-Expert block of jeffbuckley_grace has 1510 records but the game holds 1506
-Expert notes.
-
-Track names come from the `counts` lines in the notes dump, for example
-`counts guitar E/M/H/X = 384/575/892/1506`. A track is named when its block
-counts agree; the Expert count may be up to 16 higher because of chord joins.
-
-Usage: python decode_guitar.py <songdata.bin> [notes.txt] [out.json]
-"""
-
 import json
 import re
 import struct
@@ -43,7 +18,6 @@ def lane_name(mask):
 
 
 def decode_block(payload, start, count):
-    """Decode one block. Returns (notes, end offset)."""
     if count == 0:
         return [], start + 4
     first, p = read_varint(payload, start + 4)
@@ -66,7 +40,6 @@ def decode_block(payload, start, count):
 
 
 def guess(payload, start):
-    """Decode a block candidate. Returns (notes, end) or None."""
     if start + 5 > len(payload):
         return None
     count = struct.unpack_from("<I", payload, start)[0]
@@ -87,11 +60,6 @@ def guess(payload, start):
 
 
 def read_track_blocks(payload):
-    """Read the six lists, then exactly four blocks.
-
-    Returns (prefix, chain) where chain is the same shape as find_chain.
-    Raises ValueError when the payload is not a five-fret track.
-    """
     pre = trackprefix.decode(payload)
     pos = pre["end"]
     chain = []
@@ -108,7 +76,6 @@ def read_track_blocks(payload):
 
 
 def find_chain(payload):
-    """Find the longest run of blocks where each ends on the next one."""
     cands = set()
     for i in range(0, max(0, len(payload) - 8)):
         if struct.unpack_from("<I", payload, i)[0] < 20:
@@ -156,7 +123,6 @@ def drum_lane_names(mask):
 
 
 def merge_spans(spans):
-    """Merge overlapping or touching spans into one span."""
     merged = []
     for start, end in sorted(spans):
         if end <= start:
@@ -169,20 +135,6 @@ def merge_spans(spans):
 
 
 def read_drum_prefix(payload, start=0):
-    """Read the 11 lists at the start of a FourLaneDrumTrack payload.
-
-    The native loader reads eight span lists, then three lists:
-
-        u32 count, repeat: varint startDelta, varint length
-        u32 count, repeat: varint timeDelta, byte value, float32 value
-        u32 count, repeat: varint timeDelta, byte value
-        u32 count, repeat: varint timeDelta, byte value
-
-    The eight span lists are Powers, Solos, SingleLanes, DoubleLanes,
-    Activations, DiscoFlips, FaceOffPlayer1 and FaceOffPlayer2.  Drum fills
-    are the Activations list at index 4.  Span times are cumulative:
-    start = previous end + startDelta, then end = start + length.
-    """
     pos = start
     spans = []
     for _ in range(8):
@@ -234,12 +186,6 @@ def read_drum_prefix(payload, start=0):
 
 
 def decode_drum_block(payload, start):
-    """Decode one FourLaneDrumTrack difficulty block.
-
-    u32 count, then per note: varint deltaUs, byte laneMask, byte dynamics.
-    The first delta is absolute from zero; later deltas are from the note
-    before.  Drum notes have no hold.
-    """
     if start + 4 > len(payload):
         raise ValueError("drum note count runs past the end")
     count = struct.unpack_from("<I", payload, start)[0]
@@ -257,16 +203,6 @@ def decode_drum_block(payload, start):
 
 
 def read_drum_track(payload):
-    """Read a complete FourLaneDrumTrack payload.
-
-    Returns (prefix, chain).  chain has the same shape as find_chain:
-    (start, count, end, notes).  The four blocks are Easy, Medium, Hard and
-    Expert.  A DrumFlags list follows the blocks: count, then cumulative
-    varint timeDelta and a flag byte.  The flags belong to notes at those
-    times (1 PlusKickOnly, 2 NonPlusKickOnly, 4 Flam); they are not fills.
-    prefix['flags'] holds this list.  Drum fills are the Activations spans in
-    prefix['spans'][DRUM_ACTIVATIONS].
-    """
     prefix = read_drum_prefix(payload)
     pos = prefix["end"]
     chain = []
@@ -294,7 +230,6 @@ def read_drum_track(payload):
 
 
 def load_game(path):
-    """Read the counts and the 40-note samples from a notes dump."""
     counts = {}
     samples = {}
     try:
@@ -316,7 +251,6 @@ def load_game(path):
 
 
 def name_track(records, notes, counts):
-    """Name a track from the game's counts, or from its lane bits."""
     for name, want in counts.items():
         if len(want) != len(records):
             continue

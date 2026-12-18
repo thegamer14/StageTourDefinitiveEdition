@@ -1,12 +1,3 @@
-"""Restore the vanilla manifest and host row in songs_plain.pac.
-
-The game rejects a plain manifest and a changed host row, and then hides every
-song. This script puts the vanilla header, manifest and host row back. It leaves
-the appended chart in place, so the mod can still read it. The bank stays at the
-host slot.
-
-Do not write a plain JSON manifest into the package.
-"""
 import os
 import struct
 

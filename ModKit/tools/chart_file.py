@@ -1,40 +1,3 @@
-"""Read a Clone Hero / YARG .chart text file.
-
-The returned dictionary has the same shape as midi_chart.read_mid, so the
-existing STSG converter can use either source:
-
-    {
-      'format': 'chart',
-      'division': resolution,
-      'tempos': [(tick, microseconds_per_beat), ...],
-      'timesigs': [(tick, numerator, denominator_power), ...],
-      'tracks': [
-        {'name': 'PART GUITAR', 'notes': [(start, number, end), ...],
-         'lyrics': [(tick, text), ...]},
-        ...
-      ],
-      'song': {'name': ..., 'artist': ..., ...},
-    }
-
-The .chart format stores notes as text events.  This reader maps the
-Clone Hero / YARG sections to the MIDI track names and note numbers that
-convert_chart.py already understands:
-
-  Single -> PART GUITAR, DoubleGuitar -> PART GUITAR COOP,
-  DoubleBass -> PART BASS, DoubleRhythm -> PART RHYTHM,
-  Keyboard -> PART KEYS, Drums -> PART DRUMS.
-
-Five-fret open notes (lane 7) become green notes, as Moonscraper does when it
-exports a .chart to MIDI.  Forced and tap modifiers (lanes 5 and 6) are
-skipped.  Drum lanes 2, 3 and 4 are toms unless the matching cymbal modifier
-(66, 67 or 68) is present; tom markers 110, 111 and 112 tell convert_chart.py
-to use the pad lanes.  Drum fills (S 64) become note 120 spans.
-
-The .chart format has lyrics and phrase markers but no vocal pitch track.
-Each lyric becomes an unpitched (talkie) vocal note, with a phrase span from
-phrase_start to phrase_end (or the next phrase_start when phrase_end is
-missing).
-"""
 import re
 
 from write_notes import DIFFS, LANE_BASE
@@ -88,7 +51,6 @@ def _unquote(value):
 
 
 def _read_sections(text):
-    """Return {section name: [lines]} for the first copy of each section."""
     sections = {}
     current = None
     seen = set()
@@ -355,7 +317,6 @@ def _build_vocals(lyrics, phrase_events, max_tick):
 
 
 def read_chart(path):
-    """Read a .chart file and return a MIDI-shaped chart dictionary."""
     with open(path, 'rb') as handle:
         raw = handle.read()
     try:

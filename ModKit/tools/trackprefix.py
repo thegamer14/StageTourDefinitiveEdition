@@ -1,21 +1,3 @@
-"""The six metadata lists at the start of a five-fret track.
-
-Confirmed from `FiveFretTrack.LoadFromDat` at RVA `0x4c3b130` and from the
-fields of `InstrumentTrack` and `FiveFretTrack` in the interop assembly:
-
-    u32 count
-    repeat: varint startDelta, varint length    -> Powers
-    ... Solos, FaceOffPlayer1, FaceOffPlayer2 (same layout)
-    u32 count
-    repeat: varint timeDelta, byte value        -> FretPositions
-    ... ActiveInstrumentEvents (same layout)
-
-The spans are cumulative: start = previous end + startDelta, and
-end = start + length. The event times are cumulative too.
-
-The four note blocks start right after the six lists.
-"""
-
 import struct
 
 SPAN_LISTS = ("Powers", "Solos", "FaceOffPlayer1", "FaceOffPlayer2")
@@ -52,7 +34,6 @@ def write_varint(value):
 
 
 def decode(payload, start=0):
-    """Read the six lists. Returns {"start", "end", "lists"}."""
     pos = start
     lists = {}
     for name in LISTS:
@@ -84,7 +65,6 @@ def decode(payload, start=0):
 
 
 def encode(lists):
-    """Write the six lists. Missing lists are written with count 0."""
     out = bytearray()
     for name in LISTS:
         entries = lists.get(name) or []

@@ -1,18 +1,3 @@
-"""Build The Search game chart from the supplied source chart.
-
-The source is the original Clone Hero / Rock Band MIDI, not the exported
-YARG copy.  It has the real EVENTS section track, the Pro Drums track and
-the full vocal track.  It has no keys track.
-
-The chart converter lives in convert_chart.py.  This wrapper keeps the old
-paths and command: it writes a candidate file by default and replaces the
-working chart with --install.
-
-Track order in a game chart (confirmed from 128 shipped charts):
-  0 sync/tempo, 1 beat map, 2 sections, 3 venue,
-  4 five-fret guitar, 5 five-fret bass, 6 four-lane drums,
-  7 lead vocals, 8 four-lane pad (keys), 9 five-lane pad (keys).
-"""
 import os
 import sys
 

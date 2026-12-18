@@ -1,13 +1,3 @@
-"""Small reader for a Clone Hero / Guitar Hero .mid chart.
-
-No external packages. It reads the header, the tempo map, and the notes and
-lyrics of each track, so a chart can be turned into the game's note blocks.
-
-Note numbers used here (standard 5-fret guitar):
-    Easy 60-64, Medium 72-76, Hard 84-88, Expert 96-100
-    lane order is Green, Red, Yellow, Blue, Orange.
-"""
-
 import struct
 
 
@@ -22,12 +12,6 @@ def read_vlq(data, p):
 
 
 def parse_track(body):
-    """Return (name, tempos, notes, lyrics) for one MTrk body.
-
-    tempos is a list of (tick, microseconds per beat).
-    notes is a list of (start tick, note number, end tick).
-    lyrics is a list of (tick, text) text events.
-    """
     p = 0
     tick = 0
     status = None
@@ -122,7 +106,6 @@ def read_mid(path):
 
 
 def tick_to_us(tempos, division, tick):
-    """Convert a tick position to microseconds from the start of the chart."""
     us = 0.0
     last_tick = 0
     last_tempo = 500000

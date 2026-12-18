@@ -1,4 +1,3 @@
-"""Check every decrypted STSG chart and write a completeness report."""
 import glob
 import os
 import struct

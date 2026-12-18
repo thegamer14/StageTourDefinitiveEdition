@@ -1,4 +1,3 @@
-"""Find ASCII names in the IL2CPP global-metadata.dat."""
 import re
 import sys
 

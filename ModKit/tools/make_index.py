@@ -1,4 +1,3 @@
-"""Write Mods/dump/songs_index.csv: one row per song and all of its files."""
 import csv
 import glob
 import os

@@ -1,11 +1,3 @@
-"""Test the three-block note layout.
-
-For each note track, decode N tick deltas, then N microsecond deltas, and
-compare the second block with the note times read from the game.
-
-Usage: python three_blocks.py <songdata.bin> <notes.txt>
-"""
-
 import struct
 import sys
 

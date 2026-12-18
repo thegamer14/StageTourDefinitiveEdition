@@ -1,8 +1,3 @@
-"""Disassemble a function in GameAssembly.dll by RVA.
-
-Usage: python disasm.py <rva_hex> [count]
-"""
-
 import sys
 import pefile
 from capstone import *

@@ -1,10 +1,3 @@
-"""Pad an FSB5 bank with zeros to a fixed cipher length.
-
-The game opens the bank with the length of a vanilla file, so the served
-buffer must have that exact size. FMOD ignores the trailing zeros.
-
-Usage: python pad_bank.py <in.fsb> <out.fsb> <length>
-"""
 import os
 import struct
 import sys

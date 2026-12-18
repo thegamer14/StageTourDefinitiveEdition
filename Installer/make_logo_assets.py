@@ -1,13 +1,3 @@
-"""Make the Stage Tour Definitive Edition logo assets from the source image.
-
-Source: Installer/logo-source.webp (1254x1254, transparent background).
-Outputs:
-  Website/public/assets/icon.png       square emblem for the site header and footer
-  Website/public/assets/favicon.png    64x64 browser icon
-  Website/public/assets/logo.webp      full logo (emblem + DEFINITIVE EDITION)
-  Installer/logo-mark.png              emblem for the launcher and Setup windows
-  Installer/icon.ico                   multi-size Windows icon
-"""
 import os
 
 from PIL import Image

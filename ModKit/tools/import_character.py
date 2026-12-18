@@ -1,23 +1,3 @@
-"""Import any humanoid model into a Stage Tour character pack (auto-rig).
-
-Supported inputs:
-    .glb / .gltf   skinned or static glTF 2.0 models
-    .obj           static Wavefront OBJ models (with .mtl and textures)
-    folder         a GHWTDE character mod folder (character.ini) or a folder
-                   that holds one model file
-
-The model is fitted to the Stage Tour MaleLarge carrier skeleton (EldricVeyne):
-skinned models are retargeted joint by joint (joint names are matched to the
-carrier bones automatically), static models get geometric auto-weights. The
-same auto-fixes as the GHWTDE converter then run: neck length and the shoulder
-blend. The result is a normal character pack (manifest.json,
-model.bin, textures/*.png) in Mods/Characters, so the Mod Kit plugin loads it
-with no extra steps.
-
-Usage:
-    python import_character.py --import MODEL [--name NAME] [--library DIR]
-                               [--replace] [--json]
-"""
 import argparse
 import base64
 import hashlib
@@ -99,7 +79,6 @@ def _quat_matrix(q):
 
 
 def _mat_inverse_affine(m):
-    """Inverse of an affine 4x4 row-major matrix. Returns None if singular."""
     a, b, c = m[0][0], m[0][1], m[0][2]
     d, e, f = m[1][0], m[1][1], m[1][2]
     g, h, i = m[2][0], m[2][1], m[2][2]
@@ -343,7 +322,6 @@ def read_gltf(path):
 
 
 def _obj_material_images(path):
-    """Read the .mtl next to an OBJ. Returns {material: (PIL image, blend)}."""
     base_dir = os.path.dirname(os.path.abspath(path))
     out = {}
     mtl_path = None
@@ -467,7 +445,6 @@ def read_obj(path):
 
 
 def _compute_vertex_normals(positions, faces):
-    """Smooth vertex normals from the face winding (for models with no normals)."""
     normals = [[0.0, 0.0, 0.0] for _ in positions]
     for a, b, c in faces:
         if a >= len(positions) or b >= len(positions) or c >= len(positions):
@@ -482,13 +459,6 @@ def _compute_vertex_normals(positions, faces):
 
 
 def _bake_and_mirror(model):
-    """Bake node transforms into the geometry and mirror X.
-
-    glTF and OBJ are right-handed: a model that faces +Z has its left side at
-    +X. The carrier rig is Unity-style left-handed: its left side is at -X.
-    Bake the node transforms, mirror X on the geometry and on the skin joints,
-    and reverse the face winding.
-    """
     for mesh in model['meshes']:
         for prim in mesh['prims']:
             m = prim.get('node_world') or _mat_ident()
@@ -522,7 +492,6 @@ def _model_bounds(model):
 
 
 def _normalize_model(model):
-    """Scale and move the model so it stands on the carrier's feet line."""
     lo, hi = _model_bounds(model)
     ext = [hi[i] - lo[i] for i in range(3)]
     z_up = ext[2] > ext[1] * 1.15 and model['kind'] == 'obj'
@@ -550,7 +519,6 @@ def _normalize_model(model):
 
 
 def _split_slot_parts(out_verts, head_flags, faces, carrier, name, image, blend):
-    """Split faces into body (slot 0) and head (slot 1) parts."""
     parts = []
     head_faces = []
     body_faces = []
@@ -593,7 +561,6 @@ def _split_slot_parts(out_verts, head_flags, faces, carrier, name, image, blend)
 
 
 def _retarget_skinned(model, carrier):
-    """Retarget a skinned model to the carrier skeleton. Returns parts."""
     body_pos = carrier['body_pos']
     head_pos = carrier['head_pos']
     all_bones = set(body_pos) | set(head_pos)
@@ -704,7 +671,6 @@ def _retarget_skinned(model, carrier):
 
 
 def _auto_rig_static(model, carrier):
-    """Auto-weight a static model to the carrier skeleton. Returns parts."""
     parts = []
     for mesh in model['meshes']:
         for prim in mesh['prims']:
@@ -723,7 +689,6 @@ def _auto_rig_static(model, carrier):
 
 
 def _tangents(part):
-    """Simple per-vertex tangents from UV derivatives."""
     verts = part['verts']
     acc = [[0.0, 0.0, 0.0] for _ in verts]
     for (a, b, c) in part['faces']:

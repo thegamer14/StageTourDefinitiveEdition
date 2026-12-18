@@ -1,12 +1,3 @@
-"""Build a small FSB5 MPEG bank that fits the host tutorial pair.
-
-The host song owns (2970705920, 1321904). Its bank has two streams,
-"count-in" and "song". This script writes the same two streams as MPEG
-frames at 48 kbps stereo, pads the bank to the host length and updates the
-data size, so the game reads a valid FSB5 at that position.
-
-Usage: make_bank_mpeg.py <stems folder> <out.fsb> [target length]
-"""
 import os
 import struct
 import subprocess
@@ -29,7 +20,6 @@ def run(args):
 
 
 def mp3_frames(data):
-    """Walk MPEG-1 Layer III frames and return them padded to 4 bytes."""
     pos = 0
     if data[:3] == b"ID3":
         size = (data[6] << 21) | (data[7] << 14) | (data[8] << 7) | data[9]

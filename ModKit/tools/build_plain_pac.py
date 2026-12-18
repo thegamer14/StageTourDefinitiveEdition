@@ -1,16 +1,3 @@
-"""Build Mods/songs_plain.pac: a copy of songs.pac with The Search's plain
-chart appended at the end.  The runtime bank is the host bank, nf_bank_host.fsb.
-
-The mod patches AssetLoading.Decrypt so that the plain chart can pass through
-without decryption. Every other song keeps its own encrypted data.
-
-Usage: python build_plain_pac.py [host_id]
-
-Do not point the host row at the appended files. The game then finds a table
-record that disagrees with its encoded manifest, loads no songs and reads no
-file. The row must stay vanilla; the runtime node patch is the only part that
-may point at the appended files.
-"""
 import hashlib
 import os
 import shutil

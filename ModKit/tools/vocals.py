@@ -1,24 +1,3 @@
-"""Decode the game's VocalsTrack payload.
-
-The layout is from `VocalsTrack.LoadLeadFromDat` at RVA 0x4c4fde0:
-
-    PhraseList1       u32 count, then (varint startDelta, varint length, byte type)
-    PhraseList2       same (lead, one part) -- HarmonyLines (pairs) when 3 parts
-    RangeShifts       u32 count, then (varint startDelta, varint length)
-    LyricShifts       u32 count, then (varint timeDelta)
-    PowerWindows      u32 count, then (varint startDelta, varint length)
-    PowerPhrases      u32 count, then (varint startDelta, varint length)
-    Tuning            u32
-    for each part:
-        Lyrics        u32 count, then (varint timeDelta, byte len, UTF-8)
-        NoteSpline    u32 count, then (varint timeDelta, byte rawValue)
-    PlayablePercussion u32 count, then (varint timeDelta)
-    SoundOnlyPercussion u32 count, then (varint timeDelta)
-    KeySignatures     u32 count, then (int64 time, int64 key, byte mode)
-
-A spline point raw value keeps the vocal state in bit 7 and the pitch in
-bits 0-6: 0xB2 is pitch 50 with state On, 0x32 is pitch 50 with state Off.
-"""
 import struct
 
 from trackprefix import read_varint
@@ -125,7 +104,6 @@ def key_list(payload, pos):
 
 
 def decode(payload, parts=1):
-    """Decode a vocal track with the given number of parts (1 lead, 3 harmony)."""
     track = VocalTrack()
     pos = 0
     track.phrases1, pos = phrase_list(payload, pos)
@@ -150,7 +128,6 @@ def decode(payload, parts=1):
 
 
 def find(payload):
-    """Try 1 to 3 parts and return the decode that uses the whole payload."""
     for parts in (1, 3):
         try:
             track = decode(payload, parts)
@@ -162,11 +139,6 @@ def find(payload):
 
 
 def chart_notes(track, limit_us=None):
-    """Turn part 0 into (start_us, end_us, pitch, lyric) notes.
-
-    An On point with no lyric is a pitch change inside a syllable, so its
-    lyric is `+` (a slide).  An empty lyric is also written as `+`.
-    """
     if not track.parts:
         return []
     part = track.parts[0]

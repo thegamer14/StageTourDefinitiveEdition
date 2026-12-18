@@ -1,12 +1,3 @@
-"""Decode Harmonix HMX texture files used for Rock Band album art.
-
-Rock Band packages store album covers as .png_xbox or .png_ps3 files: a
-32-byte HMX header followed by DXT1 or DXT3 compressed blocks for the main
-image. The Xbox variant stores 16-bit color words big-endian and swaps the
-two row pairs inside each 4x4 block; the PS3 variant stores 16-bit color words
-little-endian with rows in normal order. Mipmaps after the main image are
-ignored.
-"""
 import os
 import struct
 
@@ -18,7 +9,6 @@ FORMAT_DXT3 = 0x18
 
 
 def _header_info(header, file_size):
-    """Return (width, height, format, block_size) or None if unsupported."""
     if len(header) < HEADER_SIZE:
         return None
     version = header[0]
@@ -42,7 +32,6 @@ def _header_info(header, file_size):
 
 
 def is_hmx_file(path):
-    """Return True when path is a supported .png_xbox/.png_ps3 texture."""
     try:
         size = os.path.getsize(path)
         with open(path, 'rb') as handle:
@@ -76,7 +65,6 @@ def _colors(c0, c1, dxt1):
 
 
 def decode_to_png(source, dest):
-    """Decode an HMX .png_xbox/.png_ps3 texture and write a PNG to dest."""
     with open(source, 'rb') as handle:
         data = handle.read()
     info = _header_info(data[:HEADER_SIZE], len(data))

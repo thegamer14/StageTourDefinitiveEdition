@@ -1,12 +1,3 @@
-"""Decrypt every STAGE TOUR chart and song bank from songs.pac.
-
-The keys come from the plaintext song table, the node id hashes dumped by the
-plugin, and each song's album art. Charts already decrypted by the native hook
-(Mods/dump/native/out_*.bin) are reused; audio is decrypted here with the
-game's own AssetLoading.dll, which is the exact cipher the game uses.
-
-Usage: python decrypt_pac.py [song id ...]   (no ids = all songs)
-"""
 import ctypes
 import hashlib
 import os
@@ -36,7 +27,6 @@ def md5(data):
 
 
 def decrypt(cipher, hash16, id_hash, asset):
-    """One file: salt = hash + pad, iv = idHash + hash, mask = iv."""
     buf = (ctypes.c_ubyte * len(cipher)).from_buffer_copy(cipher)
     salt = (ctypes.c_ubyte * 32).from_buffer_copy(hash16 + b'\0' * 16)
     iv = (ctypes.c_ubyte * 32).from_buffer_copy(id_hash + hash16)
@@ -49,11 +39,6 @@ def decrypt(cipher, hash16, id_hash, asset):
 
 
 def read_song_table():
-    """Read the plaintext song table that follows the encrypted manifest.
-
-    The table's field names are historical: chartHash is the album-art MD5,
-    audioHash is the chart MD5, and salt is the audio MD5.
-    """
     rows = []
     with open(PAC, 'rb') as f:
         f.seek(TABLE_OFFSET)
@@ -91,7 +76,6 @@ def load_id_hashes():
 
 
 def load_captures(rows):
-    """Map chart hash -> native dump index, from the hook's call log."""
     by_hash = {r['audioHash'].upper(): (sid, r) for sid, r in rows.items()}
     captures = {}
     path = os.path.join(DUMP, 'native', 'calls.txt')
@@ -112,7 +96,6 @@ def load_captures(rows):
 
 
 def chart_bytes(song, row, capture, id_hash, asset):
-    """Return the decrypted STSG chart, from the capture or by decrypting now."""
     if capture is not None:
         path = os.path.join(DUMP, 'native', 'out_%04d.bin' % capture)
         if os.path.exists(path):
