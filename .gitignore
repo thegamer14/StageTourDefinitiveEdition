@@ -26,7 +26,6 @@
 Installer/build/
 Installer/dist/
 Installer/bepinex.zip
-ModKit/PacExtract.zip
 
 # Bundled converter binaries and extracted game data
 ModKit/tools/StageTourConverter.exe
@@ -34,7 +33,9 @@ ModKit/tools/bin/
 ModKit/tools/converter_data/
 ModKit/tools/vgmstream/
 ModKit/tools/hook_bytes.txt
-ModKit/PacExtract/keys.bin
+
+# Song extractor (kept out of the repository)
+/ModKit/PacExtract/
 *.exe
 *.dll
 *.zip

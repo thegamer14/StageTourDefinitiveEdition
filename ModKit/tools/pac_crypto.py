@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Encrypt and decrypt STAGE TOUR package files (songs.pac format).
 
-This is the recovered cipher from AssetLoading.dll. See
-ModKit/PacExtract/README.md for the full description.
+This is the recovered cipher from AssetLoading.dll.
 
 Song file (chart or audio):
   file_md5 = MD5(plain file)

@@ -454,7 +454,7 @@ guitar expert notes=1506
 
 ## Decrypting the shipped songs
 
-`songs.pac` starts with a plaintext table at `0xA210C`: 128 records. Each record holds the id, the album-art MD5, the chart MD5, the chart offset and length, the audio MD5, and the audio offset and length. The data is encrypted with the game's AES-128-CBC scheme. `ModKit/PacExtract` is a standalone .NET 6 app that decrypts the whole package without `AssetLoading.dll`. It needs only `songs.pac`: the per-song key table (`ModKit/PacExtract/keys.bin`, built by `make_pac_keys.py`) is embedded in `PacExtract.dll`. See `ModKit/PacExtract/README.md` for the recovered decrypt function and usage.
+`songs.pac` starts with a plaintext table at `0xA210C`: 128 records. Each record holds the id, the album-art MD5, the chart MD5, the chart offset and length, the audio MD5, and the audio offset and length. The data is encrypted with the game's AES-128-CBC scheme. The decryptor reads the key material for each file from the table, the node id hash and the song's album art.
 
 The native path also needs two values that are not in the table:
 
@@ -477,7 +477,7 @@ asset = album-art PNG
 | Script | What it does |
 |---|---|
 | `decrypt_pac.py [id ...]` | Decrypts all (or the named) charts and audio banks into `Mods/dump/charts`, `Mods/dump/audio` and `Mods/dump/art`, and checks every MD5. It reads the table directly from `songs.pac` and calls `AssetLoading.dll`. |
-| `make_pac_keys.py` | Builds the embedded key table `ModKit/PacExtract/keys.bin` (id hash and two 1024-byte asset slices per song) from `songs.pac`, `Mods/dump/idhashes.txt` and `Mods/dump/assets`. |
+| `make_pac_keys.py` | Builds the per-song key table (id hash and two 1024-byte asset slices per song) from `songs.pac`, `Mods/dump/idhashes.txt` and `Mods/dump/assets`. |
 | `parse_song_table.py` | Rebuilds `song_table.json` from the plaintext table in `songs.pac`. Optional; the decryptor parses the table itself. |
 | `extract_stems.py <id> [folder]` | Splits one decrypted bank into its FSB5 stems as WAV files with the bundled vgmstream. Banks hold 1 to 6 stems. |
 | `extract_all_stems.py` | Splits every bank in `Mods/dump/audio` into WAV stems with 6 workers, checks the file count and RIFF header, and writes `Mods/dump/stems_report.txt`. |
